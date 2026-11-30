@@ -22,9 +22,11 @@ type SearchProduct = Product & {
 export function SearchOverlay({
   open,
   onClose,
+  publicSite,
 }: {
   open: boolean;
   onClose: () => void;
+  publicSite: boolean;
 }) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
@@ -177,6 +179,7 @@ export function SearchOverlay({
       {open && (
         <m.div
           className="search-overlay-backdrop"
+          data-public-search={publicSite ? "true" : undefined}
           key="catalog-search"
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
