@@ -557,3 +557,87 @@ html[data-theme="light"] main[data-public-main] .contact-form-premium {
     padding: 24px 18px;
   }
 }
+
+
+/* The Our Story route uses quiet glass for its editorial navigation and value cards. */
+main[data-public-main] .glass-surface--subtle {
+  border: 1px solid var(--sm-glass-edge);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.075), transparent 48%),
+    var(--sm-glass-surface-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 32px rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  backdrop-filter: blur(18px) saturate(145%);
+}
+
+main[data-public-main] .our-story-page .story-navigation-inner,
+main[data-public-main] .our-story-page .story-principles > div,
+main[data-public-main] .our-story-page .story-theme-card,
+main[data-public-main] .our-story-page .story-values-card,
+main[data-public-main] .our-story-page .story-approach-card {
+  border-color: var(--sm-glass-edge);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(255, 255, 255, 0.075), transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.055), transparent 52%),
+    var(--sm-glass-surface);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+}
+
+main[data-public-main] .our-story-page .story-image-caption,
+main[data-public-main] .our-story-page .story-artwork-caption {
+  border: 1px solid rgba(245, 240, 232, 0.22);
+  border-radius: 12px;
+  background: rgba(17, 17, 17, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 22px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+}
+
+html[data-theme="light"] main[data-public-main] .glass-surface--subtle,
+html[data-theme="light"] main[data-public-main] .our-story-page .story-navigation-inner,
+html[data-theme="light"] main[data-public-main] .our-story-page .story-principles > div,
+html[data-theme="light"] main[data-public-main] .our-story-page .story-theme-card,
+html[data-theme="light"] main[data-public-main] .our-story-page .story-values-card,
+html[data-theme="light"] main[data-public-main] .our-story-page .story-approach-card {
+  border-color: var(--sm-glass-edge);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(255, 255, 255, 0.9), transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.74), rgba(255, 252, 246, 0.2)),
+    var(--sm-glass-surface);
+  box-shadow: var(--sm-glass-shadow), var(--sm-glass-inset-shadow);
+}
+
+/* Search is a public overlay too; its data attribute keeps Admin unaffected. */
+div.search-overlay-backdrop[data-public-search] {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(198, 164, 119, 0.12), transparent 50%),
+    rgba(5, 5, 5, 0.68);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  backdrop-filter: blur(16px) saturate(135%);
+}
+
+div.search-overlay-backdrop[data-public-search] .search-overlay.glass-surface {
+  position: relative;
+  isolation: isolate;
+  border-color: var(--sm-glass-edge-strong);
+  background:
+    radial-gradient(ellipse at 84% 0%, rgba(198, 164, 119, 0.12), transparent 44%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.09), transparent 46%),
+    var(--sm-glass-surface-raised);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5), var(--sm-glass-inset-shadow);
+}
+
+html[data-theme="light"] div.search-overlay-backdrop[data-public-search] {
+  background: rgba(37, 36, 33, 0.38);
+}
+
+html[data-theme="light"] div.search-overlay-backdrop[data-public-search] .search-overlay.glass-surface {
+  border-color: var(--sm-glass-edge-strong);
+  background:
+    radial-gradient(ellipse at 84% 0%, rgba(198, 164, 119, 0.13), transparent 44%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(255, 252, 246, 0.28)),
+    var(--sm-glass-surface-raised);
+  box-shadow: 0 30px 80px rgba(64, 49, 31, 0.18), var(--sm-glass-inset-shadow);
+}
