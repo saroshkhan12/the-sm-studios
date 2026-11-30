@@ -115,8 +115,28 @@ test("the shared site navigation remains available and the final chapter returns
   await page.getByRole("link", { name: /RETURN TO THE STUDIO/i }).click();
   await expect(page).toHaveURL("/");
   await expect(page.locator(".hero")).toBeVisible();
+  const publicHeader = page.locator("header[data-public-header]");
+  await expect(publicHeader).toBeVisible();
+  const glassStyle = await publicHeader.evaluate((element) => ({
+    backdropFilter: getComputedStyle(element).backdropFilter,
+    borderRadius: getComputedStyle(element).borderRadius,
+  }));
+  expect(glassStyle.backdropFilter).toContain("blur");
+  expect(glassStyle.borderRadius).not.toBe("0px");
+
+  await page.evaluate(() => window.scrollTo(0, 180));
+  await expect(publicHeader).toHaveClass(/is-scrolled/);
+
+  const initialTheme = await page.locator("html").getAttribute("data-theme");
   const storefrontScreenshot = await page.screenshot({ animations: "disabled" });
-  await testInfo.attach("storefront-home", { body: storefrontScreenshot, contentType: "image/png" });
+  await testInfo.attach(`storefront-home-${initialTheme}`, { body: storefrontScreenshot, contentType: "image/png" });
+
+  const themeButton = page.locator(".theme-toggle");
+  await themeButton.click();
+  await expect.poll(() => page.locator("html").getAttribute("data-theme")).not.toBe(initialTheme);
+  const alternateTheme = await page.locator("html").getAttribute("data-theme");
+  const alternateScreenshot = await page.screenshot({ animations: "disabled" });
+  await testInfo.attach(`storefront-home-${alternateTheme}`, { body: alternateScreenshot, contentType: "image/png" });
 });
 
 test("motion control and shared theme toggle remain interactive", async ({ page }) => {
