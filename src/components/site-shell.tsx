@@ -64,10 +64,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (isAdminRoute) {
-      setIsScrolled(false);
-      return;
-    }
+    if (isAdminRoute) return;
 
     const updateScrollState = () => {
       const next = window.scrollY > 24;
