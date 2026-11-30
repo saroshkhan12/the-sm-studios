@@ -59,7 +59,25 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const [favoritesCount, setFavoritesCount] = useState(0);
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
+  const isAdminRoute = pathname.startsWith("/admin");
+  const [isScrolled, setIsScrolled] = useState(false);
   const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (isAdminRoute) {
+      setIsScrolled(false);
+      return;
+    }
+
+    const updateScrollState = () => {
+      const next = window.scrollY > 24;
+      setIsScrolled((current) => (current === next ? current : next));
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, [isAdminRoute]);
   const menuOverlayRef = useRef<HTMLDivElement>(null);
   const previousMenuFocus = useRef<HTMLElement | null>(null);
 
@@ -155,13 +173,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div className="announcement">
+      <div className="announcement" data-public-announcement={!isAdminRoute ? "true" : undefined}>
         <span>FREE SHIPPING ON ORDERS OVER $50</span>
         <span className="announcement-separator" aria-hidden="true">✦</span>
         <span>ART FOR A MORE INSPIRED LIFE</span>
       </div>
 
-      <header className="header glass-header" id="site-top">
+      <header className={`header glass-header${!isAdminRoute && isScrolled ? " is-scrolled" : ""}`} data-public-header={!isAdminRoute ? "true" : undefined} id="site-top">
         <MotionButton
           type="button"
           className="icon-btn mobile-menu"
@@ -293,6 +311,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             ref={menuOverlayRef}
             key="site-navigation-overlay"
             className="navigation-overlay glass-navigation"
+            data-public-navigation={!isAdminRoute ? "true" : undefined}
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
@@ -390,12 +409,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
       <SearchOverlay open={searchOpen} onClose={closeSearch} />
 
-      <main>
+      <main data-public-main={!isAdminRoute ? "true" : undefined}>
         <PageTransition>{children}</PageTransition>
       </main>
 
       <m.footer
         className="footer glass-footer"
+        data-public-footer={!isAdminRoute ? "true" : undefined}
         initial="hidden"
         whileInView={reduceMotion ? undefined : "visible"}
         viewport={{ once: true, amount: 0.08 }}
