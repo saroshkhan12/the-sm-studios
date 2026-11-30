@@ -514,3 +514,46 @@ html[data-theme="light"] footer[data-public-footer] {
     background: rgba(255, 252, 246, 0.98);
   }
 }
+
+
+/* Announcement and contact form receive the same restrained material finish. */
+.announcement[data-public-announcement] {
+  position: relative;
+  z-index: 41;
+  border-bottom: 1px solid rgba(245, 240, 232, 0.08);
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045), transparent 35% 65%, rgba(198, 164, 119, 0.07)),
+    #43181f;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+}
+
+main[data-public-main] .contact-form-premium {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--sm-glass-edge);
+  border-radius: 20px;
+  padding: clamp(28px, 4vw, 48px);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, 0.09), transparent 40%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 45%),
+    var(--sm-glass-surface);
+  box-shadow: var(--sm-glass-shadow), var(--sm-glass-inset-shadow);
+  -webkit-backdrop-filter: blur(var(--sm-glass-blur)) saturate(150%);
+  backdrop-filter: blur(var(--sm-glass-blur)) saturate(150%);
+}
+
+html[data-theme="light"] main[data-public-main] .contact-form-premium {
+  border-color: var(--sm-glass-edge);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, 0.9), transparent 40%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 252, 246, 0.2)),
+    var(--sm-glass-surface);
+  box-shadow: var(--sm-glass-shadow), var(--sm-glass-inset-shadow);
+}
+
+@media (max-width: 650px) {
+  main[data-public-main] .contact-form-premium {
+    border-radius: 17px;
+    padding: 24px 18px;
+  }
+}
