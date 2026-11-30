@@ -268,3 +268,36 @@ test("the WebGL scene stays visible and renders through all five chapters on eve
     }
   }
 });
+
+
+test("public storefront routes retain the Liquid Glass shell across responsive viewports", async ({ page }, testInfo) => {
+  const routes = [
+    { path: "/", name: "home", selector: ".hero" },
+    { path: "/collections", name: "collections", selector: ".collection-grid-page" },
+    { path: "/shop", name: "shop", selector: ".shop-toolbar" },
+    { path: "/about", name: "story", selector: ".our-story-page" },
+    { path: "/contact", name: "contact", selector: ".contact-form-premium" },
+    { path: "/cart", name: "cart", selector: ".cart-panel" },
+    { path: "/wishlist", name: "wishlist", selector: ".page-hero" }
+  ];
+
+  for (const route of routes) {
+    await page.goto(route.path);
+    const header = page.locator("header[data-public-header]");
+    await expect(header).toBeVisible();
+    await expect(page.locator("main[data-public-main]")).toBeVisible();
+    await expect(page.locator(route.selector)).toBeVisible();
+
+    const metrics = await page.evaluate(() => ({
+      viewportWidth: document.documentElement.clientWidth,
+      documentWidth: document.documentElement.scrollWidth
+    }));
+    expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+
+    const screenshot = await page.screenshot({ animations: "disabled" });
+    await testInfo.attach(`public-${route.name}-${testInfo.project.name}`, {
+      body: screenshot,
+      contentType: "image/png"
+    });
+  }
+});
