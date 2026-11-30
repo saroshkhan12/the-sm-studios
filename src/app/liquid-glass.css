@@ -1,0 +1,516 @@
+/*
+ * THE SM STUDIOS — Public Liquid Glass system
+ * Scoped to the public storefront. Admin surfaces and existing business logic
+ * intentionally remain outside this visual layer.
+ */
+
+:root {
+  --sm-glass-surface: rgba(24, 23, 21, 0.66);
+  --sm-glass-surface-raised: rgba(31, 29, 27, 0.76);
+  --sm-glass-surface-soft: rgba(255, 255, 255, 0.045);
+  --sm-glass-edge: rgba(245, 240, 232, 0.16);
+  --sm-glass-edge-strong: rgba(198, 164, 119, 0.38);
+  --sm-glass-reflection: rgba(255, 255, 255, 0.14);
+  --sm-glass-shadow: 0 20px 54px rgba(0, 0, 0, 0.24);
+  --sm-glass-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16);
+  --sm-glass-blur: 24px;
+}
+
+html[data-theme="light"] {
+  --sm-glass-surface: rgba(255, 252, 246, 0.72);
+  --sm-glass-surface-raised: rgba(255, 253, 249, 0.86);
+  --sm-glass-surface-soft: rgba(255, 255, 255, 0.38);
+  --sm-glass-edge: rgba(74, 59, 41, 0.17);
+  --sm-glass-edge-strong: rgba(133, 96, 43, 0.38);
+  --sm-glass-reflection: rgba(255, 255, 255, 0.78);
+  --sm-glass-shadow: 0 18px 48px rgba(64, 49, 31, 0.11);
+  --sm-glass-inset-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(83, 65, 43, 0.055);
+}
+
+/* The floating header is isolated to public routes by SiteShell data attributes. */
+header[data-public-header] {
+  position: sticky;
+  top: 12px;
+  z-index: 40;
+  width: min(calc(100% - clamp(32px, 6vw, 104px)), 1500px);
+  min-height: 76px;
+  height: 76px;
+  margin: 12px auto 0;
+  padding-inline: clamp(18px, 3.2vw, 48px);
+  border: 1px solid var(--sm-glass-edge);
+  border-radius: 21px;
+  background:
+    radial-gradient(ellipse at 14% 0%, rgba(255, 255, 255, 0.105), transparent 38%),
+    radial-gradient(ellipse at 88% 100%, rgba(198, 164, 119, 0.105), transparent 40%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.075), transparent 42%, rgba(255, 255, 255, 0.018)),
+    var(--sm-glass-surface);
+  box-shadow: var(--sm-glass-shadow), var(--sm-glass-inset-shadow);
+  -webkit-backdrop-filter: blur(var(--sm-glass-blur)) saturate(165%) contrast(1.035);
+  backdrop-filter: blur(var(--sm-glass-blur)) saturate(165%) contrast(1.035);
+  isolation: isolate;
+  transition:
+    background 260ms ease,
+    border-color 260ms ease,
+    box-shadow 260ms ease,
+    transform 260ms ease;
+}
+
+header[data-public-header]::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: inherit;
+  background:
+    linear-gradient(112deg, rgba(255, 255, 255, 0.12), transparent 24% 68%, rgba(198, 164, 119, 0.075)),
+    radial-gradient(ellipse at 50% -70%, rgba(255, 255, 255, 0.16), transparent 65%);
+  content: "";
+  pointer-events: none;
+}
+
+header[data-public-header] > * {
+  position: relative;
+  z-index: 1;
+}
+
+header[data-public-header].is-scrolled {
+  border-color: var(--sm-glass-edge-strong);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, 0.12), transparent 38%),
+    radial-gradient(ellipse at 90% 100%, rgba(198, 164, 119, 0.13), transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.09), transparent 48%),
+    var(--sm-glass-surface-raised);
+  box-shadow: 0 24px 62px rgba(0, 0, 0, 0.29), var(--sm-glass-inset-shadow);
+}
+
+header[data-public-header] .glass-wordmark {
+  border-color: rgba(245, 240, 232, 0.13);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.018)),
+    rgba(255, 255, 255, 0.025);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+header[data-public-header] .glass-wordmark:hover {
+  border-color: var(--sm-glass-edge-strong);
+  background: rgba(198, 164, 119, 0.09);
+}
+
+header[data-public-header] .desktop-nav .glass-nav-link {
+  position: relative;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 11px 12px;
+}
+
+header[data-public-header] .desktop-nav .glass-nav-link:hover,
+header[data-public-header] .desktop-nav .glass-nav-link.active {
+  border-color: rgba(198, 164, 119, 0.2);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(198, 164, 119, 0.055));
+}
+
+header[data-public-header] .desktop-nav .nav-indicator {
+  right: 12px;
+  bottom: 5px;
+  left: 12px;
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+}
+
+header[data-public-header] .icon-btn {
+  border-color: rgba(245, 240, 232, 0.15);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.018)),
+    rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 5px 16px rgba(0, 0, 0, 0.12);
+}
+
+header[data-public-header] .icon-btn:hover {
+  border-color: var(--sm-glass-edge-strong);
+  background: linear-gradient(145deg, rgba(198, 164, 119, 0.2), rgba(198, 164, 119, 0.07));
+  color: var(--accent-gold);
+}
+
+header[data-public-header] .header-count {
+  border: 1px solid rgba(198, 164, 119, 0.5);
+  background: #762f3c;
+  color: #fffaf1;
+}
+
+/* Layered surfaces: reflected light, fine edges and depth accompany diffusion. */
+main[data-public-main] .glass-surface {
+  position: relative;
+  isolation: isolate;
+  border-color: var(--sm-glass-edge);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, 0.09), transparent 38%),
+    radial-gradient(ellipse at 92% 100%, rgba(198, 164, 119, 0.075), transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.065), transparent 46%, rgba(255, 255, 255, 0.018)),
+    var(--sm-glass-surface);
+  box-shadow: var(--sm-glass-shadow), var(--sm-glass-inset-shadow);
+  -webkit-backdrop-filter: blur(var(--sm-glass-blur)) saturate(155%) contrast(1.025);
+  backdrop-filter: blur(var(--sm-glass-blur)) saturate(155%) contrast(1.025);
+}
+
+main[data-public-main] .glass-surface::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: inherit;
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.12), transparent 22% 66%, rgba(198, 164, 119, 0.07)),
+    radial-gradient(ellipse at 48% -65%, rgba(255, 255, 255, 0.13), transparent 68%);
+  content: "";
+  pointer-events: none;
+}
+
+main[data-public-main] .glass-surface--interactive {
+  transition:
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    background 240ms ease,
+    transform 240ms ease;
+}
+
+main[data-public-main] .glass-surface--interactive:hover {
+  border-color: var(--sm-glass-edge-strong);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.28), var(--sm-glass-inset-shadow);
+}
+
+main[data-public-main] .glass-inset {
+  border-color: var(--sm-glass-edge);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.075), transparent 48%),
+    rgba(255, 255, 255, 0.025);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
+}
+
+main[data-public-main] .glass-control {
+  border-color: var(--sm-glass-edge);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.018)),
+    var(--sm-glass-surface-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 8px 22px rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  backdrop-filter: blur(16px) saturate(155%);
+}
+
+main[data-public-main] .glass-control:focus-within,
+main[data-public-main] .glass-control:focus-visible {
+  border-color: var(--sm-glass-edge-strong);
+  box-shadow: 0 0 0 3px rgba(198, 164, 119, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+
+/* Artwork stays sharp; glass is reserved for its framing and interface controls. */
+main[data-public-main] .hero-art {
+  border-color: rgba(245, 240, 232, 0.2);
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255, 255, 255, 0.12), transparent 48%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.012));
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+
+main[data-public-main] .hero-art-inner {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -28px 48px rgba(0, 0, 0, 0.12);
+}
+
+main[data-public-main] .hero-art-frame {
+  border-color: rgba(245, 240, 232, 0.5);
+  box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.045), 0 0 0 1px rgba(198, 164, 119, 0.13);
+}
+
+main[data-public-main] .brand-values {
+  border: 1px solid var(--sm-glass-edge);
+  border-radius: 16px;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.065), transparent 38%, rgba(198, 164, 119, 0.045)),
+    var(--sm-glass-surface-soft);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+}
+
+main[data-public-main] .editorial-number,
+main[data-public-main] .editorial-image-caption,
+main[data-public-main] .manifesto-artwork-label,
+main[data-public-main] .manifesto-artwork-index {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  padding: 9px 12px;
+  background: rgba(18, 17, 16, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 22px rgba(0, 0, 0, 0.16);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(16px) saturate(145%);
+}
+
+main[data-public-main] .editorial-arrow,
+main[data-public-main] .wishlist-btn,
+main[data-public-main] .image-open {
+  border: 1px solid rgba(245, 240, 232, 0.26);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.035)),
+    rgba(20, 19, 17, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  backdrop-filter: blur(16px) saturate(155%);
+}
+
+main[data-public-main] .wishlist-btn:hover,
+main[data-public-main] .image-open:hover,
+main[data-public-main] .editorial-arrow:hover {
+  border-color: rgba(226, 201, 158, 0.68);
+  background: linear-gradient(145deg, rgba(198, 164, 119, 0.34), rgba(118, 47, 60, 0.24));
+}
+
+main[data-public-main] .btn-outline-light,
+main[data-public-main] .btn-outline-dark {
+  border-color: var(--sm-glass-edge-strong);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.018)),
+    rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.08);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(14px) saturate(145%);
+}
+
+main[data-public-main] .btn-outline-light:hover,
+main[data-public-main] .btn-outline-dark:hover {
+  border-color: rgba(226, 201, 158, 0.76);
+  background: rgba(198, 164, 119, 0.12);
+}
+
+footer[data-public-footer] {
+  position: relative;
+  isolation: isolate;
+  border-top: 1px solid rgba(245, 240, 232, 0.16);
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(198, 164, 119, 0.11), transparent 42%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.045), transparent 45%),
+    rgba(12, 12, 12, 0.86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+
+div[data-public-navigation] {
+  border: 1px solid rgba(245, 240, 232, 0.18);
+  border-radius: 0 0 24px 24px;
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(198, 164, 119, 0.13), transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 48%),
+    rgba(14, 14, 13, 0.91);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+  backdrop-filter: blur(28px) saturate(155%);
+}
+
+/* Light material uses warm ivory, not washed-out white. */
+html[data-theme="light"] header[data-public-header] {
+  border-color: rgba(74, 59, 41, 0.18);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, 0.92), transparent 40%),
+    radial-gradient(ellipse at 90% 100%, rgba(198, 164, 119, 0.14), transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 252, 246, 0.2)),
+    var(--sm-glass-surface);
+  box-shadow: 0 18px 48px rgba(64, 49, 31, 0.12), var(--sm-glass-inset-shadow);
+}
+
+html[data-theme="light"] header[data-public-header].is-scrolled {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, 0.96), transparent 40%),
+    radial-gradient(ellipse at 90% 100%, rgba(198, 164, 119, 0.17), transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 252, 246, 0.3)),
+    var(--sm-glass-surface-raised);
+}
+
+html[data-theme="light"] header[data-public-header] .glass-wordmark {
+  border-color: rgba(74, 59, 41, 0.16);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(238, 231, 220, 0.38));
+}
+
+html[data-theme="light"] header[data-public-header] .desktop-nav .glass-nav-link:hover,
+html[data-theme="light"] header[data-public-header] .desktop-nav .glass-nav-link.active {
+  border-color: rgba(133, 96, 43, 0.22);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(198, 164, 119, 0.12));
+}
+
+html[data-theme="light"] header[data-public-header] .icon-btn {
+  border-color: rgba(74, 59, 41, 0.16);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(238, 231, 220, 0.34));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 5px 16px rgba(64, 49, 31, 0.07);
+}
+
+html[data-theme="light"] main[data-public-main] .glass-surface {
+  border-color: var(--sm-glass-edge);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, 0.88), transparent 40%),
+    radial-gradient(ellipse at 92% 100%, rgba(198, 164, 119, 0.09), transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(255, 252, 246, 0.18)),
+    var(--sm-glass-surface);
+  box-shadow: var(--sm-glass-shadow), var(--sm-glass-inset-shadow);
+}
+
+html[data-theme="light"] main[data-public-main] .glass-surface::before {
+  border-color: rgba(255, 255, 255, 0.68);
+  background:
+    linear-gradient(118deg, rgba(255, 255, 255, 0.82), transparent 24% 70%, rgba(198, 164, 119, 0.08)),
+    radial-gradient(ellipse at 48% -65%, rgba(255, 255, 255, 0.7), transparent 68%);
+}
+
+html[data-theme="light"] main[data-public-main] .glass-inset {
+  border-color: rgba(74, 59, 41, 0.15);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.74), rgba(238, 231, 220, 0.22));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 rgba(83, 65, 43, 0.055);
+}
+
+html[data-theme="light"] main[data-public-main] .glass-control {
+  border-color: rgba(74, 59, 41, 0.18);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(238, 231, 220, 0.34));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 22px rgba(64, 49, 31, 0.06);
+}
+
+html[data-theme="light"] main[data-public-main] .editorial-arrow,
+html[data-theme="light"] main[data-public-main] .wishlist-btn,
+html[data-theme="light"] main[data-public-main] .image-open {
+  border-color: rgba(74, 59, 41, 0.2);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(238, 231, 220, 0.36));
+  color: #29251f;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 20px rgba(64, 49, 31, 0.09);
+}
+
+html[data-theme="light"] main[data-public-main] .btn-outline-dark,
+html[data-theme="light"] main[data-public-main] .btn-outline-light {
+  border-color: rgba(133, 96, 43, 0.42);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(238, 231, 220, 0.34));
+  color: #523b1e;
+}
+
+/* Keep the existing immersive artwork cinematic in both themes. */
+html[data-theme="light"] main[data-public-main] .hero-art {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.025));
+  box-shadow: 0 26px 70px rgba(64, 49, 31, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+html[data-theme="light"] div[data-public-navigation] {
+  border-color: rgba(74, 59, 41, 0.17);
+  background:
+    radial-gradient(ellipse at 88% 0%, rgba(198, 164, 119, 0.14), transparent 42%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.82), transparent 48%),
+    rgba(255, 252, 246, 0.94);
+  color: #252421;
+}
+
+html[data-theme="light"] div[data-public-navigation] .navigation-overlay-links a {
+  color: #29251f;
+}
+
+html[data-theme="light"] footer[data-public-footer] {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(198, 164, 119, 0.12), transparent 42%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.05), transparent 45%),
+    rgba(12, 12, 12, 0.9);
+}
+
+/* Small screens: compact floating geometry and safe-area-aware overlays. */
+@media (max-width: 900px) {
+  header[data-public-header] {
+    width: calc(100% - 28px);
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 650px) {
+  header[data-public-header] {
+    top: 8px;
+    width: calc(100% - 20px);
+    min-height: 66px;
+    height: 66px;
+    margin-top: 8px;
+    padding-inline: 11px;
+    border-radius: 17px;
+  }
+
+  header[data-public-header] .glass-wordmark {
+    padding: 7px 8px;
+  }
+
+  header[data-public-header] .header-actions {
+    gap: 5px;
+  }
+
+  header[data-public-header] .icon-btn {
+    width: 35px;
+    height: 35px;
+  }
+
+  div[data-public-navigation] {
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
+    border-radius: 0 0 22px 22px;
+  }
+
+  main[data-public-main] .brand-values {
+    border-radius: 13px;
+  }
+
+  main[data-public-main] .contact-form-premium {
+    border: 1px solid var(--sm-glass-edge);
+    border-radius: 18px;
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(255, 255, 255, 0.09), transparent 40%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 45%),
+      var(--sm-glass-surface);
+    box-shadow: var(--sm-glass-shadow), var(--sm-glass-inset-shadow);
+    -webkit-backdrop-filter: blur(var(--sm-glass-blur)) saturate(150%);
+    backdrop-filter: blur(var(--sm-glass-blur)) saturate(150%);
+  }
+}
+
+@media (max-width: 380px) {
+  header[data-public-header] {
+    width: calc(100% - 14px);
+    padding-inline: 8px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  main[data-public-main] .glass-surface--interactive:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header[data-public-header],
+  header[data-public-header] *,
+  main[data-public-main] .glass-surface--interactive,
+  main[data-public-main] .glass-control,
+  main[data-public-main] .btn,
+  footer[data-public-footer] {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  header[data-public-header],
+  main[data-public-main] .glass-surface,
+  main[data-public-main] .glass-control,
+  div[data-public-navigation] {
+    background: rgba(22, 21, 19, 0.96);
+  }
+
+  html[data-theme="light"] header[data-public-header],
+  html[data-theme="light"] main[data-public-main] .glass-surface,
+  html[data-theme="light"] main[data-public-main] .glass-control,
+  html[data-theme="light"] div[data-public-navigation] {
+    background: rgba(255, 252, 246, 0.98);
+  }
+}
