@@ -403,7 +403,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      <SearchOverlay open={searchOpen} onClose={closeSearch} />
+      <SearchOverlay open={searchOpen} onClose={closeSearch} publicSite={!isAdminRoute} />
 
       <main data-public-main={!isAdminRoute ? "true" : undefined}>
         <PageTransition>{children}</PageTransition>
