@@ -310,8 +310,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             id="site-navigation-overlay"
             ref={menuOverlayRef}
             key="site-navigation-overlay"
-            className="navigation-overlay glass-navigation"
-            data-public-navigation={!isAdminRoute ? "true" : undefined}
+            className="navigation-overlay glass-navigation" data-public-navigation={!isAdminRoute ? "true" : undefined}
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
@@ -414,8 +413,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       </main>
 
       <m.footer
-        className="footer glass-footer"
-        data-public-footer={!isAdminRoute ? "true" : undefined}
+        className="footer glass-footer" data-public-footer={!isAdminRoute ? "true" : undefined}
         initial="hidden"
         whileInView={reduceMotion ? undefined : "visible"}
         viewport={{ once: true, amount: 0.08 }}
