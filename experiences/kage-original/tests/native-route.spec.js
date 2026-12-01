@@ -285,7 +285,10 @@ test("homepage hero pauses on hover and resumes when the pointer leaves", async 
   await hero.hover();
   await expect(hero).toHaveAttribute("data-autoplay-paused", "true");
 
-  await page.mouse.move(1, 1);
+  // The sticky header can be transparent to pointer events outside its controls.
+  // Move to an actual interactive header control, not an arbitrary viewport pixel.
+  await page.locator(".theme-toggle").hover();
+  await expect.poll(() => hero.evaluate(el => el.matches(":hover"))).toBe(false);
   await expect(hero).toHaveAttribute("data-autoplay-paused", "false");
 });
 
@@ -403,16 +406,14 @@ test("canonical Kage renders live and advances through all five authored chapter
   await expect(frame.locator("section[data-cam]")).toHaveCount(5);
   for (const id of ["hero", "gate", "pathways", "lessons", "eternity", "lessons", "pathways", "gate", "hero"]) {
     const section = frame.locator("#" + id);
-    await section.evaluate(el => window.scrollTo({ top: el.offsetTop, behavior: "instant" }));
     const index = Number(await section.getAttribute("data-cam"));
-    await expect.poll(() => canvas.evaluate(el => {
+    await canvas.evaluate((el, target) => window.scrollTo({ top: window.__kage.anchors()[target], behavior: "instant" }), index);
+    await expect.poll(() => canvas.evaluate((el, target) => {
       const k = window.__kage;
       return !!k && !k.fallback && !k.renderer.getContext().isContextLost() &&
-        Math.abs(k.RIG.smooth - k.RIG.prog) < .08 && k.renderer.info.render.calls > 0;
-    }), { timeout: 30000 }).toBe(true);
-    const progress = await canvas.evaluate(() => ({ actual: window.__kage.RIG.prog }));
-    expect(Number.isFinite(progress.actual)).toBe(true);
-    if (index === 0) expect(progress.actual).toBeLessThan(.15);
+        Math.abs(k.RIG.prog - target) < .12 &&
+        Math.abs(k.RIG.smooth - target) < .15 && k.renderer.info.render.calls > 0;
+    }, index), { timeout: 30000 }).toBe(true);
     await testInfo.attach("kage-" + id, { body: await canvas.screenshot(), contentType: "image/png" });
   }
   const originalTheme = await page.locator("html").getAttribute("data-theme");
