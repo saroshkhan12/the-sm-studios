@@ -209,7 +209,7 @@ test("the WebGL scene stays visible and renders through all five chapters on eve
     // after every chapter would duplicate the same signal and make software WebGL flaky.
     const initialFrameCount = Number(await root.getAttribute("data-experience-frames"));
     await expect.poll(
-      () => Number(root.getAttribute("data-experience-frames")),
+      async () => Number(await root.getAttribute("data-experience-frames")),
       {
         timeout: 12000,
         message: `WebGL frame counter should advance at ${viewport.width}x${viewport.height}`
