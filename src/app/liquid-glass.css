@@ -75,6 +75,18 @@ header.header.glass-header[data-public-header] > * {
   z-index: 1;
 }
 
+/* Let page-level controls remain reachable where the floating header overlaps a scroll target. */
+header.header.glass-header[data-public-header] {
+  pointer-events: none;
+}
+
+header.header.glass-header[data-public-header] a,
+header.header.glass-header[data-public-header] button,
+header.header.glass-header[data-public-header] input,
+header.header.glass-header[data-public-header] [role="button"] {
+  pointer-events: auto;
+}
+
 header.header.glass-header[data-public-header].is-scrolled {
   border-color: var(--sm-glass-edge-strong);
   background:
