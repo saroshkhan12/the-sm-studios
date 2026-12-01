@@ -1,0 +1,46 @@
+name: Studio OS private workspace QA
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio-os:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm --prefix experiences/kage-original install --no-audit --no-fund
+      - name: Install browser
+        working-directory: experiences/kage-original
+        run: npx playwright install --with-deps chromium
+      - name: Prepare isolated temporary accounts
+        shell: bash
+        run: |
+          dir=$(mktemp -d)
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          echo "STUDIO_OS_QA_DIR=$dir" >> "$GITHUB_ENV"
+          echo "STUDIO_OS_QA_PASSWORD=$password" >> "$GITHUB_ENV"
+      - name: Test Studio OS without production credentials
+        working-directory: experiences/kage-original
+        run: npx playwright test -c playwright.studio-os.config.js
+      - name: Remove temporary account store
+        if: always()
+        shell: bash
+        run: |
+          if [[ -n "$STUDIO_OS_QA_DIR" && "$STUDIO_OS_QA_DIR" == /tmp/* ]]; then rm -rf -- "$STUDIO_OS_QA_DIR"; fi
+      - name: Upload isolated browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-os-browser-report
+          path: experiences/kage-original/studio-os-report/
+          retention-days: 7
