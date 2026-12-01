@@ -69,7 +69,7 @@ export function KageExperience() {
   async function expand() {
     const stage = stageRef.current;
     if (!stage) return;
-    if (document.fullscreenElement === stage) { await document.exitFullscreen(); return; }
+    if (document.fullscreenElement === stage) { try { await document.exitFullscreen(); } catch {} return; }
     if (expanded) { setExpanded(false); return; }
     if (typeof stage.requestFullscreen === "function") {
       try { await stage.requestFullscreen(); return; } catch {}

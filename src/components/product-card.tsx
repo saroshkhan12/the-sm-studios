@@ -99,7 +99,7 @@ export function ProductCard({ product }: { product: Product }) {
             onError={() => setImageFailed(true)}
           />
         ) : (
-          <span className="product-placeholder">ORIGINAL<br />ARTWORK</span>
+          <span className="product-placeholder">Image unavailable</span>
         )}
         <span className="image-open"><ArrowUpRight size={18} /></span>
       </Link>

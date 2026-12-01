@@ -100,11 +100,11 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           <span className="eyebrow light">{slide.eyebrow}</span>
           <h1>
             <span>
-              {slide.firstLine} <em>{slide.firstAccent}</em>
+              {slide.firstLine}{slide.firstAccent && <> <em>{slide.firstAccent}</em></>}
             </span>
             <br />
             <span>
-              {slide.secondLine} <em>{slide.secondAccent}</em>
+              {slide.secondLine}{slide.secondLine && slide.secondAccent ? " " : ""}<em>{slide.secondAccent}</em>
             </span>
           </h1>
           <p>{slide.description}</p>
