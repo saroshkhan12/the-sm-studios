@@ -370,6 +370,18 @@ test("public storefront key pages remain readable and overflow-free in both them
   }
 });
 
+test("homepage hero pauses on hover and resumes when the pointer leaves", async ({ page }) => {
+  await page.goto("/");
+  const hero = page.locator(".hero");
+  await expect(hero).toHaveAttribute("data-autoplay-paused", "false");
+
+  await hero.hover();
+  await expect(hero).toHaveAttribute("data-autoplay-paused", "true");
+
+  await page.mouse.move(0, 0);
+  await expect(hero).toHaveAttribute("data-autoplay-paused", "false");
+});
+
 test("admin authentication and account redirects remain outside the public glass layer", async ({ page }) => {
   for (const route of ["/admin/login", "/admin/register"]) {
     const response = await page.goto(route);
