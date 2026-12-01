@@ -295,11 +295,22 @@ test("public storefront routes retain the Liquid Glass shell across responsive v
     await expect(page.locator("main[data-public-main]")).toBeVisible();
     await expect(page.locator(route.selector)).toBeVisible();
 
-    const metrics = await page.evaluate(() => ({
-      viewportWidth: document.documentElement.clientWidth,
-      documentWidth: document.documentElement.scrollWidth
-    }));
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector("header[data-public-header]");
+      const wordmark = header?.querySelector(".glass-wordmark");
+      const actions = header?.querySelector(".header-actions");
+      return {
+        viewportWidth: document.documentElement.clientWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        headerWidth: header?.clientWidth ?? 0,
+        headerScrollWidth: header?.scrollWidth ?? 0,
+        wordmarkRight: wordmark?.getBoundingClientRect().right ?? 0,
+        actionsLeft: actions?.getBoundingClientRect().left ?? 0
+      };
+    });
     expect(metrics.documentWidth, `Horizontal overflow on ${route.path}`).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    expect(metrics.headerScrollWidth, `Header content overflows on ${route.path}`).toBeLessThanOrEqual(metrics.headerWidth + 1);
+    expect(metrics.wordmarkRight, `Header wordmark overlaps actions on ${route.path}`).toBeLessThanOrEqual(metrics.actionsLeft + 1);
 
     const screenshot = await page.screenshot({ animations: "disabled" });
     await testInfo.attach(`public-${route.name}-${testInfo.project.name}`, {
@@ -346,14 +357,31 @@ test("public storefront key pages remain readable and overflow-free in both them
         await expect(page.locator("main[data-public-main]")).toBeVisible();
         await expect(page.locator(route.selector)).toBeVisible();
 
-        const metrics = await page.evaluate(() => ({
-          viewportWidth: document.documentElement.clientWidth,
-          documentWidth: document.documentElement.scrollWidth
-        }));
+        const metrics = await page.evaluate(() => {
+          const header = document.querySelector("header[data-public-header]");
+          const wordmark = header?.querySelector(".glass-wordmark");
+          const actions = header?.querySelector(".header-actions");
+          return {
+            viewportWidth: document.documentElement.clientWidth,
+            documentWidth: document.documentElement.scrollWidth,
+            headerWidth: header?.clientWidth ?? 0,
+            headerScrollWidth: header?.scrollWidth ?? 0,
+            wordmarkRight: wordmark?.getBoundingClientRect().right ?? 0,
+            actionsLeft: actions?.getBoundingClientRect().left ?? 0
+          };
+        });
         expect(
           metrics.documentWidth,
           `Horizontal overflow on ${route.path} at ${viewport.width}px in ${theme} theme`
         ).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+        expect(
+          metrics.headerScrollWidth,
+          `Header content overflows on ${route.path} at ${viewport.width}px in ${theme} theme`
+        ).toBeLessThanOrEqual(metrics.headerWidth + 1);
+        expect(
+          metrics.wordmarkRight,
+          `Header wordmark overlaps actions on ${route.path} at ${viewport.width}px in ${theme} theme`
+        ).toBeLessThanOrEqual(metrics.actionsLeft + 1);
 
         if (
           [360, 768, 1280].includes(viewport.width) &&

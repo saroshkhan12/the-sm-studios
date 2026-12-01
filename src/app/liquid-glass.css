@@ -487,7 +487,27 @@ html[data-theme="light"] footer.footer.glass-footer[data-public-footer] {
 @media (max-width: 380px) {
   header.header.glass-header[data-public-header] {
     width: calc(100% - 14px);
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 4px;
     padding-inline: 8px;
+  }
+
+  header.header.glass-header[data-public-header] .glass-wordmark {
+    padding: 6px 5px;
+  }
+
+  header.header.glass-header[data-public-header] .wordmark-type {
+    font-size: 11px;
+    letter-spacing: 0.2px;
+  }
+
+  header.header.glass-header[data-public-header] .header-actions {
+    gap: 2px;
+  }
+
+  header.header.glass-header[data-public-header] .icon-btn {
+    width: 32px;
+    height: 32px;
   }
 }
 
