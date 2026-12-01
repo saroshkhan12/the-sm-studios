@@ -601,3 +601,8 @@ html[data-theme=dark] .studio-product-stack .artwork-stack-heading h2 { color:#f
  .studio-gallery-page .studio-gallery-toolbar .filter-row.glass-filter-group { grid-row:5; }
  .studio-stack-actions > * { letter-spacing:.035em; font-size:10px; }
 }
+
+/* Keep the long Etsy title and purchase controls inside the active card. */
+.studio-product-stack .artwork-stack-card { max-width:100%; }
+.studio-product-stack .studio-stack-primary { min-width:0; }
+.studio-gallery-page .studio-collection-selector button { flex-shrink:0; }

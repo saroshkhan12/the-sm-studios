@@ -6,7 +6,8 @@ import Link from "next/link";
 import "./studio-gallery.css";
 import { ArtworkCardStack } from "@/components/artwork-card-stack";
 import { collections } from "@/data/catalog";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ProductCard } from "@/components/product-card";
 import type { EtsyProduct } from "@/lib/etsy";
 import { MotionButton } from "@/components/motion-button";
@@ -65,6 +66,12 @@ function relevanceScore(product: EtsyProduct, needle: string) {
 }
 
 export default function ShopPage() {
+  return <Suspense fallback={<div className="page-shell studio-gallery-page"><p role="status">Opening the studio gallery…</p></div>}><ShopGallery /></Suspense>;
+}
+
+function ShopGallery() {
+  const searchParams = useSearchParams();
+  const searchKey = searchParams.toString();
   const [products, setProducts] = useState<EtsyProduct[]>([]);
   const [discovery, setDiscovery] = useState<Discovery>(defaults);
   const current = useRef<Discovery>(defaults);
@@ -84,14 +91,20 @@ export default function ShopPage() {
     if (window.location.pathname + window.location.search !== url) {
       window.history[replace ? "replaceState" : "pushState"](window.history.state, "", url);
     }
-    if (patch.view) try { localStorage.setItem("sm-shop-view", patch.view); } catch {}
+    try {
+      sessionStorage.setItem("sm-shop-return", url);
+      if (patch.view) localStorage.setItem("sm-shop-view", patch.view);
+    } catch {}
   }
   useEffect(() => {
-    const sync = () => { const next = readDiscovery(); current.current = next; setDiscovery(next); };
+    const sync = () => {
+      const next = readDiscovery(); current.current = next; setDiscovery(next);
+      try { sessionStorage.setItem("sm-shop-return", "/shop" + window.location.search); } catch {}
+    };
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
-  }, []);
+  }, [searchKey]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const reduceMotion = useReducedMotion();

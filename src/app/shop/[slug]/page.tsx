@@ -4,6 +4,7 @@ import { currencyLabel } from "@/data/catalog";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductCard } from "@/components/product-card";
 import Link from "next/link";
+import { ReturnToGallery } from "@/components/return-to-gallery";
 import { readEtsyProducts } from "@/lib/etsy";
 import { ProductPurchaseActions } from "@/components/product-purchase-actions";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -39,7 +40,7 @@ export default async function EtsyProductPage({ params }: PageProps) {
 
   return (
     <div className="page-shell product-detail-shell">
-      <nav className="studio-product-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/shop">Shop</Link><span aria-hidden="true">/</span><span aria-current="page">{product.title}</span></nav>
+      <nav className="studio-product-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><ReturnToGallery /><span aria-hidden="true">/</span><span aria-current="page">{product.title}</span></nav>
       <div className="product-detail">
         <ProductGallery title={product.title} images={product.images} />
 
