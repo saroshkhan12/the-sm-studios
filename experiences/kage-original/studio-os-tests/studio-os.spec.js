@@ -72,6 +72,13 @@ test("isolated Owner and Administrator approval, session and catalog workflows",
     await expect(member.getByRole("navigation",{name:"Admin sections"}).getByRole("button",{name:"Admin accounts"})).toHaveCount(0);
     await expect(page.getByRole("heading",{name:"Studio Owner."})).toBeVisible();
     await expect(page.locator(".os-recent").getByText("Fixture Artwork")).toBeVisible();
+    await expect(page.getByRole("article",{name:"Artwork: 1",exact:true})).toBeVisible();
+    await expect(page.getByRole("img",{name:/recorded events.*recorded events/})).toBeVisible();
+    await page.getByRole("searchbox",{name:"Search studio catalog"}).fill("Fixture");
+    await page.getByRole("button",{name:"Search catalog",exact:true}).click();
+    await expect(page.getByRole("searchbox",{name:"Search artwork"})).toHaveValue("Fixture");
+    await page.getByRole("navigation",{name:"Admin sections"}).getByRole("button",{name:"Overview",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Studio Owner."})).toBeVisible();
     for(const [width,height] of sizes){
       await page.setViewportSize({width,height});
       await bounds(page,".admin-main");

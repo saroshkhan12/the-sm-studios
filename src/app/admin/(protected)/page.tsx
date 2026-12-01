@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   UserRound,
-  Users, Layers, Menu, Sun, Moon, ArrowUpRight, Search, RefreshCw,
+  Users, Layers, Menu, Sun, Moon, ArrowUpRight, Search, RefreshCw, Tag, ChevronRight,
 } from "lucide-react";
 import {
   AnimatePresence,
@@ -77,11 +77,11 @@ const navigation: {
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "artwork", label: "Artwork & listings", icon: FileImage },
   { id: "etsy", label: "Etsy integration", icon: ShoppingBag },
-  { id: "profile", label: "Profile", icon: UserRound },
-  { id: "security", label: "Security", icon: ShieldCheck },
-  { id: "settings", label: "Settings", icon: Settings2 },
   { id: "activity", label: "Activity", icon: Activity },
   { id: "accounts", label: "Admin accounts", icon: Users },
+  { id: "profile", label: "Profile", icon: UserRound },
+  { id: "settings", label: "Settings", icon: Settings2 },
+  { id: "security", label: "Security", icon: ShieldCheck },
 ];
 
 async function readJson(response: Response) {
@@ -98,6 +98,8 @@ export default function Admin() {
   const [collapsed, setCollapsed] = useState(false);
   const [catalog, setCatalog] = useState<EtsyProduct[] | null>(null);
   const [catalogError, setCatalogError] = useState("");
+  const [workspaceQuery, setWorkspaceQuery] = useState("");
+  const [catalogQuery, setCatalogQuery] = useState("");
   const [activity, setActivity] = useState<AdminActivity[] | null>(null);
   const [activityError, setActivityError] = useState(false);
   const [rows, setRows] = useState<ProductRow[]>([]);
@@ -289,17 +291,20 @@ export default function Admin() {
           {navigation.filter((item) => item.id !== "accounts" || profile?.role === "Owner").map((item) => {
             const Icon = item.icon;
             return (
+              <div key={item.id} className="os-nav-item">
+                {item.id === "overview" && <span className="os-nav-label">WORKSPACE</span>}
+                {(item.id === "accounts" || (item.id === "profile" && profile?.role !== "Owner")) && <span className="os-nav-label">ADMINISTRATION</span>}
               <button
-                key={item.id}
                 type="button"
                 className={activeSection === item.id ? "admin-active" : ""}
                 aria-current={activeSection === item.id ? "page" : undefined}
                 aria-label={item.label}
-                onClick={() => { setActiveSection(item.id); setNavOpen(false); }}
+                onClick={() => { if (item.id === "artwork") setCatalogQuery(""); setActiveSection(item.id); setNavOpen(false); }}
               >
                 <Icon size={16} aria-hidden="true" />
                 <span>{item.label}</span>
               </button>
+              </div>
             );
           })}
         </nav>
@@ -307,7 +312,7 @@ export default function Admin() {
           {profile && (
             <div className="admin-side-user">
               <span className="admin-side-user-avatar">
-                <UserRound size={15} aria-hidden="true" />
+                {profile.avatarUrl ? <Image src={profile.avatarUrl} alt="" width={40} height={40} unoptimized /> : <UserRound size={17} aria-hidden="true" />}
               </span>
               <span>
                 <strong>{profile.fullName || profile.username}</strong>
@@ -336,7 +341,7 @@ export default function Admin() {
         variants={fadeUp}
       >
         <div className="admin-main-topline">
-          <div><span className="eyebrow">STUDIO OS / WORKSPACE</span><span className="admin-current-section">{currentLabel}</span></div><div className="os-toolbar-actions"><Link href="/" aria-label="View public website"><ArrowUpRight size={17} aria-hidden="true" /><span>View site</span></Link><button type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => toggleTheme()}>{theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}</button><button type="button" aria-label="Open profile" onClick={() => setActiveSection("profile")}><UserRound size={19} aria-hidden="true" /></button></div>
+          <div className="os-breadcrumb"><span className="eyebrow">STUDIO OS</span><span className="admin-current-section">{currentLabel}</span></div><form className="os-workspace-search" role="search" onSubmit={event => { event.preventDefault(); setCatalogQuery(workspaceQuery.trim()); setActiveSection("artwork"); }}><Search size={16} aria-hidden="true" /><input type="search" aria-label="Search studio catalog" placeholder="Search artwork or listings…" value={workspaceQuery} onChange={event => setWorkspaceQuery(event.target.value)} /><button type="submit" aria-label="Search catalog"><ArrowUpRight size={16} aria-hidden="true" /></button></form><div className="os-toolbar-actions"><Link href="/" aria-label="View public website"><ArrowUpRight size={17} aria-hidden="true" /><span>View site</span></Link><button type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => toggleTheme()}>{theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}</button><button type="button" aria-label="Open profile" onClick={() => setActiveSection("profile")}>{profile?.avatarUrl ? <Image src={profile.avatarUrl} alt="" width={36} height={36} unoptimized /> : <span className="os-account-initials">{(profile?.fullName || profile?.username || "SM").split(/[\s-]+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button></div>
         </div>
 
         {profileLoading ? (
@@ -360,12 +365,12 @@ export default function Admin() {
                   metrics={metrics}
                   statusLabel={statusLabel}
                   profile={profile} catalog={catalog} activity={activity} activityError={activityError}
-                  onOpenArtwork={() => setActiveSection("artwork")} onOpenActivity={() => setActiveSection("activity")}
+                  onOpenArtwork={() => { setCatalogQuery(""); setActiveSection("artwork"); }} onOpenActivity={() => setActiveSection("activity")}
                   onOpenEtsy={() => setActiveSection("etsy")}
                   onOpenProfile={() => setActiveSection("profile")}
                 />
               )}
-              {activeSection === "artwork" && <CatalogWorkspace products={catalog} error={catalogError} onRefresh={() => { void refreshMetrics().catch(error => setCatalogError(error instanceof Error ? error.message : "Catalog unavailable.")); }} />}
+              {activeSection === "artwork" && <CatalogWorkspace initialQuery={catalogQuery} products={catalog} error={catalogError} onRefresh={() => { void refreshMetrics().catch(error => setCatalogError(error instanceof Error ? error.message : "Catalog unavailable.")); }} />}
               {activeSection === "etsy" && (
                 <EtsySection
                   metrics={metrics}
@@ -517,54 +522,70 @@ function AdminAccountsSection() {
 }
 
 function OverviewSection({
-  metrics,
-  statusLabel,
-  onOpenEtsy,
-  onOpenProfile, profile, catalog, activity, activityError, onOpenArtwork, onOpenActivity,
+  metrics, statusLabel, onOpenEtsy, onOpenProfile, profile, catalog, activity, activityError, onOpenArtwork, onOpenActivity,
 }: {
-  metrics: SyncMetrics;
-  statusLabel: string;
-  onOpenEtsy: () => void;
-  onOpenProfile: () => void;
-  profile: AdminProfile; catalog: EtsyProduct[] | null; activity: AdminActivity[] | null; activityError: boolean; onOpenArtwork: () => void; onOpenActivity: () => void;
+  metrics: SyncMetrics; statusLabel: string; onOpenEtsy: () => void; onOpenProfile: () => void;
+  profile: AdminProfile; catalog: EtsyProduct[] | null; activity: AdminActivity[] | null; activityError: boolean;
+  onOpenArtwork: () => void; onOpenActivity: () => void;
 }) {
-  return (
-    <div className="admin-overview-view">
-      <ScrollReveal className="admin-intro">
-        <span className="eyebrow">WELCOME BACK</span><h1>{profile.fullName || (profile.role === "Owner" ? "Studio Owner" : profile.username)}<em>.</em></h1>
-        <p>Manage your verified catalog and administrator account from one place.</p>
-      </ScrollReveal>
-      <div className="admin-stats-grid">
-        <StatsCard title="Etsy products" value={catalog === null ? "—" : metrics.totalProducts} icon={ShoppingBag} gradient="from-[#C6A477] to-[#8B6B42]" />
-        <StatsCard title="Active listings" value={catalog === null ? "—" : metrics.activeListings} icon={Activity} gradient="from-[#762F3C] to-[#A44C5C]" />
-        <StatsCard title="Products synchronized" value={metrics.successfulProducts ?? "—"} icon={PackageCheck} gradient="from-[#4F6654] to-[#8A9B79]" />
-        <StatsCard title="Failed image downloads" value={catalog === null || !metrics.syncedAt ? "—" : metrics.failedImageDownloads} icon={FileImage} gradient="from-[#762F3C] to-[#A44C5C]" />
-      </div>
-      <div className="os-overview-panels"><section className="admin-card glass-surface os-activity"><div className="os-panel-title"><h2>Studio activity</h2><button type="button" onClick={onOpenActivity}>View activity <ArrowUpRight size={14} /></button></div><p>Your recorded account events</p>{activityError ? <p>Activity could not be loaded.</p> : activity === null ? <p role="status">Loading activity…</p> : activity.length ? <ul>{activity.slice(0,5).map(item => <li key={item.id}><Activity size={16} aria-hidden="true" /><div><strong>{item.description}</strong><small>{new Date(item.createdAt).toLocaleString()}</small></div></li>)}</ul> : <p>No activity recorded yet.</p>}</section><section className="admin-card glass-surface os-actions"><div className="os-panel-title"><h2>Quick actions</h2></div><div className="os-action-grid"><button type="button" onClick={onOpenArtwork}><FileImage size={22} /> Artwork & listings</button><button type="button" onClick={onOpenEtsy}><RefreshCw size={22} /> Etsy integration</button><button type="button" onClick={onOpenProfile}><UserRound size={22} /> Profile</button><Link href="/"><ArrowUpRight size={22} /> Public website</Link></div></section></div><section className="admin-card glass-surface os-recent"><div className="os-panel-title"><h2>Catalog highlights</h2><button type="button" onClick={onOpenArtwork}>View all <ArrowUpRight size={14} /></button></div>{catalog?.length ? <div className="os-art-grid">{catalog.slice(0,4).map(product => <CatalogTile key={product.id} product={product} />)}</div> : <p>{catalog === null ? "Catalog data unavailable or loading." : "No synchronized artwork yet."}</p>}</section>
-      <div className="admin-quick-actions">
-        <section className="admin-card glass-surface">
-          <span className="eyebrow">ETSY STORE CONNECTION</span>
-          <h2>{statusLabel}</h2>
-          <p>
-            {metrics.syncedAt
-              ? `Last synchronized ${new Date(metrics.syncedAt).toLocaleString()}.`
-              : "No Etsy synchronization has been recorded yet."}
-          </p>
-          <MotionButton className="btn btn-light" type="button" onClick={onOpenEtsy}>
-            OPEN ETSY INTEGRATION
-          </MotionButton>
-        </section>
-        <section className="admin-card glass-surface">
-          <span className="eyebrow">YOUR ADMIN ACCOUNT</span>
-          <h2>Profile and security.</h2>
-          <p>Update your profile details, password, and dashboard preferences.</p>
-          <MotionButton className="btn btn-outline-light" type="button" onClick={onOpenProfile}>
-            OPEN PROFILE
-          </MotionButton>
-        </section>
-      </div>
+  const name = profile.fullName || (profile.role === "Owner" ? "Studio Owner" : profile.username);
+  return <div className="admin-overview-view os-overview">
+    <header className="admin-intro os-welcome">
+      <p className="os-welcome-label">Welcome back,</p>
+      <h1>{name === "Studio Owner" ? <>Studio <em>Owner.</em></> : <>{name}<em>.</em></>}</h1>
+      <p>Manage your artwork, Etsy listings and studio operations.</p>
+    </header>
+    <div className="os-metric-grid" aria-label="Catalog and synchronization status">
+      <WorkspaceMetric icon={Layers} label="Artwork" value={catalog === null ? "—" : metrics.totalProducts} />
+      <WorkspaceMetric icon={Tag} label="Active listings" value={catalog === null ? "—" : metrics.activeListings} />
+      <WorkspaceMetric icon={RefreshCw} label="Etsy synchronization" value={metrics.status === "success" ? "Synced" : metrics.status === "partial" ? "Partial" : "Not synced"} />
+      <WorkspaceMetric icon={FileImage} label="Image failures" value={catalog === null || !metrics.syncedAt ? "—" : metrics.failedImageDownloads} />
     </div>
-  );
+    <div className="os-overview-panels">
+      <section className="admin-card glass-surface os-actions">
+        <div className="os-panel-title"><h2>Quick actions</h2></div>
+        <div className="os-action-grid">
+          <button type="button" onClick={onOpenArtwork}><FileImage size={22} aria-hidden="true"/><span><strong>Browse artwork</strong><small>View your catalog</small></span><ChevronRight size={15} aria-hidden="true"/></button>
+          <button type="button" onClick={onOpenEtsy}><RefreshCw size={22} aria-hidden="true"/><span><strong>Etsy integration</strong><small>Manage synchronization</small></span><ChevronRight size={15} aria-hidden="true"/></button>
+          <button type="button" onClick={onOpenProfile}><UserRound size={22} aria-hidden="true"/><span><strong>Account</strong><small>Profile and preferences</small></span><ChevronRight size={15} aria-hidden="true"/></button>
+          <Link href="/"><ArrowUpRight size={22} aria-hidden="true"/><span><strong>View store</strong><small>Open public website</small></span><ChevronRight size={15} aria-hidden="true"/></Link>
+        </div>
+      </section>
+      <section className="admin-card glass-surface os-activity">
+        <div className="os-panel-title"><h2>Studio activity</h2><button type="button" onClick={onOpenActivity}>View activity <ArrowUpRight size={14} aria-hidden="true"/></button></div>
+        {activityError ? <p role="alert">Activity could not be loaded.</p> : activity === null ? <p role="status">Loading activity…</p> : <ActivityOverview activity={activity}/>}
+      </section>
+    </div>
+    <section className="os-recent" aria-labelledby="os-catalog-title">
+      <div className="os-panel-title"><h2 id="os-catalog-title">Catalog highlights</h2><button type="button" onClick={onOpenArtwork}>View all <ArrowUpRight size={14} aria-hidden="true"/></button></div>
+      {catalog?.length ? <div className="os-art-grid">{catalog.slice(0,5).map(product => <CatalogTile key={product.id} product={product} />)}</div> : <div className="os-empty-catalog"><FileImage size={26} aria-hidden="true"/><p>{catalog === null ? "Catalog data unavailable or loading." : "No synchronized artwork yet."}</p><button type="button" onClick={onOpenEtsy}>Open Etsy integration <ArrowUpRight size={14} aria-hidden="true"/></button></div>}
+    </section>
+    <div className="os-sync-note"><RefreshCw size={15} aria-hidden="true"/><span>{statusLabel} · {metrics.syncedAt ? "Last synchronized " + new Date(metrics.syncedAt).toLocaleString() : "No recorded synchronization"}</span><button type="button" onClick={onOpenEtsy}>Details <ArrowUpRight size={13} aria-hidden="true"/></button></div>
+  </div>;
+}
+
+function WorkspaceMetric({icon:Icon,label,value}:{icon:typeof Layers;label:string;value:string|number}) {
+  return <article className="os-metric" aria-label={label+": "+value}><span className="os-metric-icon"><Icon size={24} aria-hidden="true"/></span><div><strong>{typeof value === "number" ? value.toLocaleString() : value}</strong><span>{label}</span></div></article>;
+}
+
+function ActivityOverview({activity}:{activity:AdminActivity[]}) {
+  // Count the records actually returned for this account, not inferred studio-wide activity.
+  const today = new Date();
+  const days = Array.from({length:7},(_,i)=>{
+    const date = new Date(today.getFullYear(),today.getMonth(),today.getDate()-6+i);
+    const end = new Date(date.getFullYear(),date.getMonth(),date.getDate()+1);
+    return {label:date.toLocaleDateString(undefined,{weekday:"short"}),date:date.toLocaleDateString(),count:activity.filter(item=>{const time=Date.parse(item.createdAt);return time>=date.getTime()&&time<end.getTime()}).length};
+  });
+  const maximum=Math.max(1,...days.map(day=>day.count));
+  const total=days.reduce((sum,day)=>sum+day.count,0);
+  return <div className="os-activity-overview">
+    <p className="os-chart-subtitle">Recorded account events · last 7 days</p>
+    <div className="os-chart-summary"><strong>{total}</strong><span>recorded events</span></div>
+    <div className="os-activity-chart" role="img" aria-label={days.map(day=>day.date+": "+day.count+" recorded events").join("; ")}>
+      {days.map(day=><div className="os-chart-column" key={day.date}><div className="os-chart-track"><span title={day.date+": "+day.count} style={{height:day.count ? (day.count/maximum*100)+"%" : "0%"}}/><small>{day.count}</small></div><span>{day.label}</span></div>)}
+    </div>
+    {activity.length ? <div className="os-latest-event"><Activity size={15} aria-hidden="true"/><div><strong>{activity[0].description}</strong><small>{new Date(activity[0].createdAt).toLocaleString()}</small></div></div> : <p>No activity recorded yet.</p>}
+  </div>;
 }
 
 function EtsySection({
@@ -684,8 +705,9 @@ function CatalogTile({product}:{product:EtsyProduct}) {
   try { price = new Intl.NumberFormat(undefined,{style:"currency",currency:product.currency}).format(product.price); } catch {}
   return <article className="os-art-tile"><Link href={"/shop/"+encodeURIComponent(product.slug)}><div className="os-art-image">{product.image && !failed ? <Image src={product.image} alt={product.title} fill sizes="(max-width: 700px) 45vw, 240px" onError={() => setFailed(true)} /> : <span>Image unavailable</span>}</div><h3>{product.title}</h3></Link><p>{price} · {product.available ? "Available" : "Unavailable"}</p><small>Listing {product.listingId} · {product.category}</small></article>;
 }
-function CatalogWorkspace({products,error,onRefresh}:{products:EtsyProduct[] | null;error:string;onRefresh:()=>void}) {
-  const [query,setQuery] = useState(""); const [filter,setFilter] = useState("all"); const [sort,setSort] = useState("catalog"); const [limit,setLimit] = useState(24);
+function CatalogWorkspace({products,error,onRefresh,initialQuery}:{products:EtsyProduct[] | null;error:string;onRefresh:()=>void;initialQuery:string}) {
+  const [query,setQuery] = useState(initialQuery);
+  useEffect(()=>{setQuery(initialQuery);setLimit(24)},[initialQuery]); const [filter,setFilter] = useState("all"); const [sort,setSort] = useState("catalog"); const [limit,setLimit] = useState(24);
   const results = (products ?? []).filter(p => (filter === "all" || (filter === "available" ? p.available : !p.available)) && query.toLowerCase().trim().split(/\s+/).every(term => [p.title,p.category,p.collection,p.listingId].join(" ").toLowerCase().includes(term)));
   if (sort === "title") results.sort((a,b) => a.title.localeCompare(b.title));
   return <div className="admin-account-view"><div className="admin-intro"><span className="eyebrow">VERIFIED ETSY CATALOG</span><h1>Artwork & <em>listings.</em></h1><p>Browse the synchronized catalog. Listing edits remain in Etsy.</p></div><section className="admin-card glass-surface"><div className="os-catalog-tools"><label><span>Search artwork</span><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setLimit(24)}} placeholder="Title, category or listing ID" /></label><label><span>Availability</span><select value={filter} onChange={e=>{setFilter(e.target.value);setLimit(24)}}><option value="all">All listings</option><option value="available">Available</option><option value="unavailable">Unavailable</option></select></label><label><span>Sort</span><select value={sort} onChange={e=>setSort(e.target.value)}><option value="catalog">Catalog order</option><option value="title">Title A–Z</option></select></label><button type="button" onClick={onRefresh}><RefreshCw size={16} /> Refresh catalog</button></div>{error && <p role="alert">{error}</p>}{products === null ? <p role="status">Catalog not yet available.</p> : <><p role="status">{results.length} matching listings</p><div className="os-art-grid">{results.slice(0,limit).map(product=><CatalogTile key={product.id} product={product}/>)}</div>{!results.length && <p>No matching artwork.</p>}{limit<results.length && <button type="button" className="btn btn-outline-light" onClick={()=>setLimit(n=>n+24)}>Show more artwork</button>}</>}</section></div>;

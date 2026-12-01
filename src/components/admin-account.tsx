@@ -67,7 +67,7 @@ function SectionHeader({
   return (
     <header className="admin-section-heading">
       <span className="eyebrow">{eyebrow}</span>
-      <h2>{title}</h2>
+      <h1>{title}</h1>
       <p>{description}</p>
     </header>
   );
