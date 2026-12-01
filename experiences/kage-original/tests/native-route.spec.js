@@ -434,3 +434,48 @@ test("admin authentication and account redirects remain outside the public glass
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator(".hero")).toBeVisible();
 });
+
+test("public navigation and product search overlays are keyboard operable", async ({ page }) => {
+  await page.goto("/");
+
+  const menuButton = page.getByRole("button", { name: "Open menu" });
+  if (await menuButton.isVisible()) {
+    await menuButton.click();
+    const navigationDialog = page.getByRole("dialog", { name: "Site navigation" });
+    await expect(navigationDialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(navigationDialog).toHaveCount(0);
+    await expect(menuButton).toBeFocused();
+  } else {
+    await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  }
+
+  const searchButton = page.getByRole("button", { name: "Search products" });
+  await searchButton.click();
+  const searchDialog = page.getByRole("dialog", { name: /Find a piece that speaks/i });
+  await expect(searchDialog).toBeVisible();
+
+  const searchInput = page.getByRole("combobox", { name: "Search Etsy products" });
+  await expect(searchInput).toBeFocused();
+  await searchInput.fill("Palestine");
+  await page.keyboard.press("Escape");
+  await expect(searchDialog).toHaveCount(0);
+  await expect(searchButton).toBeFocused();
+});
+
+test("contact form fields expose accessible names and required validation", async ({ page }) => {
+  await page.goto("/contact");
+  const form = page.locator("form.contact-form-premium");
+  await expect(form).toBeVisible();
+
+  const name = form.getByLabel("YOUR NAME");
+  const email = form.getByLabel("EMAIL ADDRESS");
+  const subject = form.getByLabel("SUBJECT");
+  const message = form.getByLabel("YOUR MESSAGE");
+
+  for (const field of [name, email, subject, message]) {
+    await expect(field).toBeVisible();
+    await expect(field).toHaveAttribute("required", "");
+  }
+  await expect(email).toHaveAttribute("type", "email");
+});
