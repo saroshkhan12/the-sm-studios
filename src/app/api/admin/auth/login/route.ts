@@ -23,7 +23,7 @@ function attemptKey(request: NextRequest, username: string) {
     request.headers.get("x-real-ip") ||
     "unknown";
   return createHash("sha256")
-    .update(`${username}\u0000${address}`)
+    .update(`${username.trim().toLowerCase()}\u0000${address}`)
     .digest("hex");
 }
 

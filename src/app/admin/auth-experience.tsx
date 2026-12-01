@@ -78,7 +78,7 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
         </aside>
 
         <section className={styles.formPanel}>
-          <div className={styles.utility}><Link href="/"> <ArrowUpRight size={15} aria-hidden="true" /> Public website</Link><button type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={toggleTheme}>{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button></div>
+          <div className={styles.utility}><Link href="/"> <ArrowUpRight size={15} aria-hidden="true" /> Public website</Link><button type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => toggleTheme()}>{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button></div>
           <div className={styles.tabs} role="group" aria-label="Account access">
             <button type="button" aria-pressed={view === "signin"} disabled={busy} className={view === "signin" ? styles.activeTab : ""} onClick={() => switchView("signin")}>Sign In</button>
             <button type="button" aria-pressed={view === "signup"} disabled={busy} className={view === "signup" ? styles.activeTab : ""} onClick={() => switchView("signup")}>Request Access</button>
