@@ -55,13 +55,13 @@ export default function ShopPage() {
   const [type, setType] = useState<ProductType>("all");
   const [sort, setSort] = useState<SortOrder>("relevance");
   const [loading, setLoading] = useState(true);
-  const [configured, setConfigured] = useState(false);
   const [error, setError] = useState("");
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     let active = true;
-    fetch("/api/etsy/products")
+    const controller = new AbortController();
+    fetch("/api/etsy/products", { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("The studio collection could not be loaded.");
         return response.json();
@@ -72,7 +72,6 @@ export default function ShopPage() {
           throw new Error("The studio collection returned an invalid response.");
         }
         setProducts(data.products);
-        setConfigured(Boolean(data.configured));
       })
       .catch((fetchError: unknown) => {
         if (active) {
@@ -84,11 +83,13 @@ export default function ShopPage() {
       });
     return () => {
       active = false;
+      controller.abort();
     };
   }, []);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
+    const tokens = needle.split(/\s+/).filter(Boolean);
     const matches = products.filter((product) => {
       const searchable = [
         product.title,
@@ -100,7 +101,7 @@ export default function ShopPage() {
         .join(" ")
         .toLocaleLowerCase();
       return (
-        (!needle || searchable.includes(needle)) &&
+        tokens.every((token) => searchable.includes(token)) &&
         (type === "all" || product.type === type)
       );
     });
@@ -117,8 +118,8 @@ export default function ShopPage() {
       case "newest":
         return matches.sort(
           (a, b) =>
-            Date.parse(b.createdAt || b.updatedAt || "") -
-            Date.parse(a.createdAt || a.updatedAt || ""),
+            (Date.parse(b.createdAt || b.updatedAt || "") || 0) -
+            (Date.parse(a.createdAt || a.updatedAt || "") || 0) || a.title.localeCompare(b.title),
         );
       case "price-low":
         return matches.sort((a, b) => a.price - b.price);
@@ -252,8 +253,8 @@ export default function ShopPage() {
       ) : (
         <ScrollReveal className="empty-catalog">
           <span aria-hidden="true"></span>
-          <h2>{configured ? "The collection is" : "Connect the studio to Etsy"}<br /><em>{configured ? "being curated." : "to publish products."}</em></h2>
-          <p>{configured ? "No active Etsy listings have been synchronized yet. Run a sync from the admin integration panel." : "The Etsy API credentials are not configured yet. The catalog will populate from verified live listings after the secure server integration is configured."}</p>
+          <h2>The collection is<br /><em>being curated.</em></h2>
+          <p>Explore the studio on Etsy for currently available artwork, prints and apparel.</p>
           <a href="https://thesmstudios.etsy.com" target="_blank" rel="noreferrer" className="btn btn-dark">VISIT OUR ETSY SHOP </a>
         </ScrollReveal>
       )}

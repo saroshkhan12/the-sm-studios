@@ -508,3 +508,20 @@ test("admin access controls use native buttons and clear password visibility whe
   await expect(page.locator("#auth-password")).toHaveValue("");
   await expect(access.getByRole("button", { name: "Request Access" })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("shop supports multiword searches regardless of word order and filters by type", async ({ page }) => {
+  // Synthetic catalog for UI testing only: no production Etsy records are written.
+  const fixture = [
+    { id: "test-art-1", slug: "test-art-1", title: "Olive Branch Print", category: "Wall Art", collection: "posters-prints", type: "physical", price: 24, currency: "USD", description: "botanical artwork", available: true, tags: ["olive"], images: [] },
+    { id: "test-art-2", slug: "test-art-2", title: "Olive Branch Digital", category: "Digital Prints", collection: "digital-artwork", type: "digital", price: 12, currency: "USD", description: "botanical artwork", available: true, tags: ["olive"], images: [] },
+  ];
+  await page.route("**/api/etsy/products", route => route.fulfill({ json: { products: fixture, configured: true } }));
+  await page.goto("/shop");
+  const search = page.getByRole("searchbox", { name: /Search products by name/ });
+  await search.fill("print olive");
+  await expect(page.locator(".results-count")).toContainText("2 of 2");
+  await page.getByRole("button", { name: "Physical", exact: true }).click();
+  await expect(page.locator(".results-count")).toContainText("1 of 2");
+  await expect(page.getByRole("heading", { name: "Olive Branch Print" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Olive Branch Digital" })).toHaveCount(0);
+});

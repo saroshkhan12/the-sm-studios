@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { currencyLabel } from "@/data/catalog";
 import { ProductGallery } from "@/components/product-gallery";
+import { ProductCard } from "@/components/product-card";
+import Link from "next/link";
 import { readEtsyProducts } from "@/lib/etsy";
 import { ProductPurchaseActions } from "@/components/product-purchase-actions";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -33,9 +35,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function EtsyProductPage({ params }: PageProps) {
   const product = await findProduct(params.slug);
   if (!product) notFound();
+  const related = (await readEtsyProducts()).filter(item => item.id !== product.id && item.collection === product.collection && item.available && item.image).slice(0, 4);
 
   return (
     <div className="page-shell product-detail-shell">
+      <nav className="studio-product-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/shop">Shop</Link><span aria-hidden="true">/</span><span aria-current="page">{product.title}</span></nav>
       <div className="product-detail">
         <ProductGallery title={product.title} images={product.images} />
 
@@ -101,6 +105,12 @@ export default async function EtsyProductPage({ params }: PageProps) {
           <p className="eyebrow product-checkout-note">SECURE CHECKOUT & ORDER FULFILMENT BY ETSY</p>
         </ScrollReveal>
       </div>
+      {related.length > 0 && (
+        <section className="studio-related-artwork" aria-labelledby="related-artwork-title">
+          <div className="section-heading"><div><span className="eyebrow">CONTINUE EXPLORING</span><h2 id="related-artwork-title">More from this <em>collection.</em></h2></div><Link href={"/collections/" + product.collection} className="text-link">VIEW COLLECTION</Link></div>
+          <div className="product-grid">{related.map(item => <ProductCard key={item.id} product={item} />)}</div>
+        </section>
+      )}
     </div>
   );
 }

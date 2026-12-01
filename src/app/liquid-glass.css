@@ -673,3 +673,19 @@ html[data-theme="light"] div.search-overlay-backdrop[data-public-search] .search
     var(--sm-glass-surface-raised);
   box-shadow: 0 30px 80px rgba(64, 49, 31, 0.18), var(--sm-glass-inset-shadow);
 }
+
+/* Artwork-focused browsing. The enlarged image never crops the original. */
+.gallery-expand { position:absolute; z-index:3; right:14px; top:14px; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; border:1px solid var(--sm-glass-edge); background:var(--sm-glass-surface-raised); color:inherit; }
+.gallery-lightbox { position:fixed; margin:auto; padding:0; width:min(96vw,1200px); max-width:96vw; max-height:96svh; border:1px solid #d6bda450; border-radius:18px; background:#171819; color:#f5f1e9; }
+.gallery-lightbox::backdrop { background:#080808d9; }
+.gallery-lightbox-content { display:grid; grid-template-rows:auto minmax(0,1fr) auto; height:min(88svh,900px); }
+.gallery-lightbox-toolbar,.gallery-lightbox-controls { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; }
+.gallery-lightbox-toolbar p { margin:0; font-size:13px; overflow-wrap:anywhere; }
+.gallery-lightbox button { display:grid; flex:none; place-items:center; width:44px; height:44px; color:#f5f1e9; border:1px solid #ffffff40; background:#ffffff0c; border-radius:50%; }
+.gallery-lightbox-image { position:relative; min-height:0; margin:0 12px; }
+.gallery-lightbox-controls { justify-content:center; }
+.gallery-lightbox-controls span { font-size:13px; min-width:64px; text-align:center; }
+.gallery-lightbox button:focus-visible,.gallery-expand:focus-visible { outline:2px solid #c6a477; outline-offset:3px; }
+.studio-product-breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:24px 0 0; font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+.studio-product-breadcrumb a { text-decoration:underline; text-underline-offset:3px; }
+.studio-related-artwork { margin-top:clamp(50px,8vw,110px); padding-top:36px; border-top:1px solid var(--sm-glass-edge); }

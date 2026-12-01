@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { Expand, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSwipeNavigation } from "@/hooks/use-swipe-navigation";
 import { MotionButton } from "@/components/motion-button";
 
@@ -25,6 +26,9 @@ export function ProductGallery({
   title: string;
   images: string[];
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const expandRef = useRef<HTMLButtonElement>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selected, setSelected] = useState(0);
   const [direction, setDirection] = useState(1);
   const [failedImages, setFailedImages] = useState<string[]>([]);
@@ -64,6 +68,13 @@ export function ProductGallery({
         aria-roledescription="carousel"
         tabIndex={availableImages.length > 1 ? 0 : undefined}
         {...swipeHandlers}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            handleSwipe(event.key === "ArrowLeft" ? "previous" : "next");
+          }
+        }}
       >
         {currentImage ? (
           <AnimatePresence mode="wait" initial={false} custom={direction}>
@@ -93,8 +104,11 @@ export function ProductGallery({
           </AnimatePresence>
         ) : (
           <div className="gallery-fallback" role="img" aria-label={`${title}: no image available`}>
-            ORIGINAL<br />ARTWORK
+            Image unavailable
           </div>
+        )}
+        {currentImage && (
+          <button ref={expandRef} className="gallery-expand" type="button" aria-label="Enlarge artwork image" onClick={() => { dialogRef.current?.showModal(); setLightboxOpen(true); }}><Expand size={18} aria-hidden="true" /></button>
         )}
       </div>
 
@@ -121,6 +135,22 @@ export function ProductGallery({
           ))}
         </div>
       )}
+      <dialog ref={dialogRef} className="gallery-lightbox" aria-label={title + " enlarged images"} onClose={() => { setLightboxOpen(false); expandRef.current?.focus(); }} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
+        <div className="gallery-lightbox-content">
+          <div className="gallery-lightbox-toolbar">
+            <p>{title}</p>
+            <button type="button" aria-label="Close enlarged image" onClick={() => dialogRef.current?.close()}><X size={22} aria-hidden="true" /></button>
+          </div>
+          <div className="gallery-lightbox-image">
+            {lightboxOpen && currentImage && <Image src={currentImage} alt={title} fill sizes="100vw" className="object-contain" onError={() => markFailed(currentImage)} />}
+          </div>
+          {availableImages.length > 1 && <div className="gallery-lightbox-controls">
+            <button type="button" aria-label="Previous image" onClick={() => handleSwipe("previous")}><ChevronLeft size={20} aria-hidden="true" /></button>
+            <span aria-live="polite">{selected + 1} / {availableImages.length}</span>
+            <button type="button" aria-label="Next image" onClick={() => handleSwipe("next")}><ChevronRight size={20} aria-hidden="true" /></button>
+          </div>}
+        </div>
+      </dialog>
     </div>
   );
 }
