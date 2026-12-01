@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, MoveUpRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, MoveUpRight, Pause, Play } from "lucide-react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useSwipeNavigation } from "@/hooks/use-swipe-navigation";
@@ -77,9 +77,11 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       tabIndex={0}
       {...swipeHandlers}
       data-autoplay-paused={shouldPauseAutoplay ? "true" : "false"}
-      onPointerEnter={() => setPointerInside(true)}
+      onPointerEnter={(event) => { if (event.pointerType !== "touch") setPointerInside(true); }}
       onPointerLeave={() => setPointerInside(false)}
-      onFocusCapture={() => setAutoplayPaused(true)}
+      onFocusCapture={(event) => {
+        if (!(event.target instanceof HTMLElement) || !event.target.closest("[data-rotation-control]")) setAutoplayPaused(true);
+      }}
     >
       <AnimatePresence mode="wait" initial={false}>
         <m.div
@@ -164,6 +166,16 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           </div>
         </div>
         <div className="hero-controls" role="group" aria-label="Slide controls">
+          {slideCount > 1 && !reduceMotion && (
+            <button
+              type="button"
+              data-rotation-control
+              aria-label={autoplayPaused ? "Start slide rotation" : "Stop slide rotation"}
+              onClick={() => setAutoplayPaused((paused) => !paused)}
+            >
+              {autoplayPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+            </button>
+          )}
           <button
             type="button"
             aria-label="Previous slide"

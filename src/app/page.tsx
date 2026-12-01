@@ -159,7 +159,7 @@ export default async function Home() {
               <CollectionCard
                 item={item}
                 index={index}
-                image={products.find((product) => product.collection === item.slug)?.image}
+                image={products.find((product) => product.collection === item.slug && product.image)?.image}
                 sizes="(max-width: 650px) 44vw, (max-width: 1000px) 44vw, 23vw"
               />
             </StaggerItem>
@@ -202,6 +202,20 @@ export default async function Home() {
               </div>
             </ScrollReveal>
           )}
+        </div>
+      </section>
+
+      <section className="studio-experience-feature" aria-labelledby="studio-experience-title">
+        <div className="studio-experience-visual">
+          <Image src="/landing-pages/secret-pathways-assets/generated/kage-sanmon-preview.webp" alt="Illustration of a Kyoto mountain temple at night" fill sizes="(max-width: 700px) 100vw, 58vw" className="studio-experience-image" />
+          <span className="studio-experience-index">IMMERSIVE EDITION / 01</span>
+        </div>
+        <div className="studio-experience-copy">
+          <span className="studio-experience-kicker">BEYOND THE GALLERY</span>
+          <h2 id="studio-experience-title">A world to <em>step into.</em></h2>
+          <p>Explore Kage, a five-chapter night walk through a Kyoto mountain temple. Discover another side of the studio through light, space and movement.</p>
+          <Link href="/experience" className="studio-experience-link">ENTER THE EXPERIENCE <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <Link href="/experience/quiet-garden" className="studio-experience-secondary">Visit The Quiet Garden</Link>
         </div>
       </section>
 
