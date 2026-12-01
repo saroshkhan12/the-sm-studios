@@ -222,6 +222,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   className={`glass-nav-link${active || homeShopHighlight ? " active" : ""}`}
                   aria-current={active ? "page" : undefined}
+                  aria-label={item.label}
                   data-cursor="OPEN"
                 >
                   <NavigationLabel label={item.label} />
