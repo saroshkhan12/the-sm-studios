@@ -472,3 +472,39 @@ test("Kage canonical runtime and original assets retain their registered SHA-256
     expect(createHash("sha256").update(file).digest("hex"), path).toBe(expected);
   }
 });
+
+test("private account pages expose noindex and public pages have distinct canonical URLs", async ({ page, request }) => {
+  for (const route of ["/admin/login", "/admin/register", "/cart", "/wishlist"]) {
+    await page.goto(route);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  }
+  for (const route of ["/", "/shop", "/collections", "/collections/palestine-identity", "/contact", "/about", "/experience", "/experience/quiet-garden"]) {
+    await page.goto(route, { waitUntil: "domcontentloaded" });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://smstudios.khansproduction.pk" + route);
+  }
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBe(true);
+  expect(await robots.text()).toContain("Sitemap: https://smstudios.khansproduction.pk/sitemap.xml");
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  const xml = await sitemap.text();
+  expect(xml).toContain("<loc>https://smstudios.khansproduction.pk/experience</loc>");
+  expect(xml).not.toContain("/admin");
+  expect(xml).not.toContain("/cart");
+  const raw = await request.get("/landing-pages/kage.html");
+  expect(raw.headers()["x-robots-tag"]).toContain("noindex");
+});
+
+test("admin access controls use native buttons and clear password visibility when switching forms", async ({ page }) => {
+  await page.goto("/admin/login");
+  const access = page.getByRole("group", { name: "Account access" });
+  await expect(access.getByRole("button", { name: "Sign In", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("PASSWORD", { exact: true }).fill("temporary-test-value");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(page.locator("#auth-password")).toHaveAttribute("type", "text");
+  await access.getByRole("button", { name: "Request Access" }).click();
+  await expect(page.locator("#auth-confirm")).toBeVisible();
+  await expect(page.locator("#auth-password")).toHaveAttribute("type", "password");
+  await expect(page.locator("#auth-password")).toHaveValue("");
+  await expect(access.getByRole("button", { name: "Request Access" })).toHaveAttribute("aria-pressed", "true");
+});

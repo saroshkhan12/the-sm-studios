@@ -24,11 +24,14 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
   const [busy, setBusy] = useState(false);
 
   function switchView(next: "signin" | "signup") {
-    setView(next); setError(""); setMessage(""); setPassword(""); setConfirm("");
+    if (busy || next === view) return;
+    setView(next); setError(""); setMessage(""); setPassword(""); setConfirm(""); setShowPassword(false); setAccepted(false);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setMessage("");
+    event.preventDefault();
+    if (busy) return;
+    setError(""); setMessage("");
     if (view === "signup") {
       if (password.length < 12) { setError("Use at least 12 characters for your password."); return; }
       if (password !== confirm) { setError("The passwords do not match."); return; }
@@ -70,16 +73,16 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
         </aside>
 
         <section className={styles.formPanel}>
-          <div className={styles.tabs} role="tablist" aria-label="Account access">
-            <button type="button" role="tab" aria-selected={view === "signin"} className={view === "signin" ? styles.activeTab : ""} onClick={() => switchView("signin")}>Sign In</button>
-            <button type="button" role="tab" aria-selected={view === "signup"} className={view === "signup" ? styles.activeTab : ""} onClick={() => switchView("signup")}>Request Access</button>
+          <div className={styles.tabs} role="group" aria-label="Account access">
+            <button type="button" aria-pressed={view === "signin"} disabled={busy} className={view === "signin" ? styles.activeTab : ""} onClick={() => switchView("signin")}>Sign In</button>
+            <button type="button" aria-pressed={view === "signup"} disabled={busy} className={view === "signup" ? styles.activeTab : ""} onClick={() => switchView("signup")}>Request Access</button>
           </div>
           <AnimatePresence mode="wait" initial={false}>
             <m.div key={view} className={styles.formContent} initial={reduceMotion ? false : { opacity: 0, x: view === "signin" ? -14 : 14 }} animate={{ opacity: 1, x: 0 }} exit={reduceMotion ? undefined : { opacity: 0, x: view === "signin" ? 14 : -14 }} transition={{ duration: reduceMotion ? 0 : .25 }}>
               <span className={styles.eyebrow}>{view === "signin" ? "YOUR WORKSPACE" : "ADMINISTRATOR APPLICATION"}</span>
               <h1>{view === "signin" ? "Sign in" : "Create access request"}</h1>
               <p className={styles.intro}>{view === "signin" ? "Enter your credentials to continue to the studio dashboard." : "New administrator accounts require approval from the studio Owner."}</p>
-              <form onSubmit={submit}>
+              <form onSubmit={submit} aria-busy={busy}>
                 {view === "signup" && <>
                   <label htmlFor="auth-fullname">FULL NAME</label>
                   <input id="auth-fullname" autoComplete="name" maxLength={100} required value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Your full name" />
@@ -103,7 +106,7 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
                 <button className={styles.submit} type="submit" disabled={busy}>{busy ? (view === "signin" ? "SIGNING IN…" : "SUBMITTING…") : (view === "signin" ? "SIGN IN" : "SUBMIT REQUEST")} <ArrowRight size={17} /></button>
               </form>
               <div className={styles.footer}>
-                {view === "signin" ? <>Need an administrator account? <button type="button" onClick={() => switchView("signup")}>Request access</button></> : <>Already approved? <button type="button" onClick={() => switchView("signin")}>Sign in</button></>}
+                {view === "signin" ? <>Need an administrator account? <button type="button" disabled={busy} onClick={() => switchView("signup")}>Request access</button></> : <>Already approved? <button type="button" disabled={busy} onClick={() => switchView("signin")}>Sign in</button></>}
               </div>
               <p className={styles.security}><LockKeyhole size={13} /> Protected sign-in · Owner and approved Administrators only</p>
             </m.div>
