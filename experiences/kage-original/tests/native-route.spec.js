@@ -375,6 +375,7 @@ test("admin authentication and account redirects remain outside the public glass
     const response = await page.goto(route);
     expect(response?.status(), `Unexpected response for ${route}`).toBeLessThan(400);
     await expect(page.locator("main")).toBeVisible();
+    await expect(page.locator("main")).toHaveCount(1);
     await expect(page.locator("header[data-public-header]")).toHaveCount(0);
     await expect(page.locator("main[data-public-main]")).toHaveCount(0);
     await expect(page.locator("input").first()).toBeVisible();
