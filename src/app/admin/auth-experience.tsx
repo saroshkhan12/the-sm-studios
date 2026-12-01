@@ -51,7 +51,7 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <m.section className={styles.card} initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : .45 }}>
         <aside className={styles.rail}>
           <div className={styles.brand}><span className={styles.brandMark}>SM</span><span>THE SM STUDIOS</span></div>
@@ -110,6 +110,6 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
           </AnimatePresence>
         </section>
       </m.section>
-    </main>
+    </div>
   );
 }
