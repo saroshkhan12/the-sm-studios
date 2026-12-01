@@ -1,10 +1,16 @@
 
+import type { Metadata } from "next";
 import { collections } from "@/data/catalog";
 import { readEtsyProducts } from "@/lib/etsy";
 import { CollectionCard } from "@/components/collection-card";
 import { ScrollReveal, StaggerItem, StaggerReveal } from "@/components/scroll-reveal";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Art Collections | THE SM STUDIOS",
+  description: "Explore six creative worlds connected by art, culture and expression.",
+  alternates: { canonical: "/collections" },
+};
 
 export default async function Collections() {
   const products = await readEtsyProducts();
@@ -22,7 +28,7 @@ export default async function Collections() {
             <CollectionCard
               item={item}
               index={index}
-              image={products.find((product) => product.collection === item.slug)?.image}
+              image={products.find((product) => product.collection === item.slug && product.image)?.image}
             />
           </StaggerItem>
         ))}

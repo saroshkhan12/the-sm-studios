@@ -1,4 +1,5 @@
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { collections } from "@/data/catalog";
@@ -7,6 +8,17 @@ import { ProductCard } from "@/components/product-card";
 import { ScrollReveal, StaggerItem, StaggerReveal } from "@/components/scroll-reveal";
 
 export const dynamic = "force-dynamic";
+
+export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+  const collection = collections.find(item => item.slug === params.slug);
+  if (!collection) return { title: "Collection not found | THE SM STUDIOS", robots: { index: false } };
+  return {
+    title: collection.name + " | THE SM STUDIOS",
+    description: collection.subtitle,
+    alternates: { canonical: "/collections/" + collection.slug },
+    openGraph: { title: collection.name + " | THE SM STUDIOS", description: collection.subtitle },
+  };
+}
 
 export function generateStaticParams(){return collections.map(c=>({slug:c.slug}));}
 export default async function CollectionDetail({params}:{params:{slug:string}}) {

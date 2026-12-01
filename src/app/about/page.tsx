@@ -9,6 +9,7 @@ import { StoryNavigation } from "@/components/story-navigation";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "Our Story | THE SM STUDIOS",
   description:
     "Discover the creative point of view behind THE SM STUDIOS: art, culture, identity and expression.",

@@ -17,9 +17,10 @@ async function findProduct(slug: string) {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const product = await findProduct(params.slug);
-  if (!product) return { title: "Artwork not found | THE SM STUDIOS" };
+  if (!product) return { title: "Artwork not found | THE SM STUDIOS", robots: { index: false } };
   return {
     title: `${product.title} | THE SM STUDIOS`,
+    alternates: { canonical: `/shop/${encodeURIComponent(product.slug)}` },
     description: product.description.slice(0, 160) || `${product.category} from THE SM STUDIOS.`,
     openGraph: {
       title: product.title,

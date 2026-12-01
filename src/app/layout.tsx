@@ -24,6 +24,9 @@ const themeInitScript = `(() => {
 })();`;
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://smstudios.khansproduction.pk"),
+  applicationName: "THE SM STUDIOS",
+  openGraph: { type: "website", siteName: "THE SM STUDIOS", locale: "en_US" },
   title: "THE SM STUDIOS — From Activism to Art",
   description:
     "Meaningful artwork, expressive designs, and creative pieces inspired by culture, identity, and imagination.",
