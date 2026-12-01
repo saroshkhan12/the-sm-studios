@@ -192,6 +192,7 @@ export default function ShopPage() {
           <input
             type="search"
             value={query}
+            maxLength={300}
             onChange={(event) => update({ query: event.target.value }, true)}
             placeholder="Search art, words or categories..."
             aria-label="Search products by name, keyword, description or category"

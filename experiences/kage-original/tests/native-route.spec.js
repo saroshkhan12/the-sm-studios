@@ -524,3 +524,134 @@ test("shop supports multiword searches regardless of word order and filters by t
   await expect(page.getByRole("heading", { name: "Olive Branch Print" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Olive Branch Digital" })).toHaveCount(0);
 });
+
+
+// These browser-only fixtures exercise the UI without writing any Etsy data.
+function studioFixture(count = 3) {
+  return Array.from({ length: count }, (_, index) => ({
+    id: "gallery-test-" + index, slug: "gallery-test-" + index,
+    listingId: 900000 + index, title: "Fixture artwork " + (index + 1),
+    category: "Wall Art", collection: index % 2 === 0 ? "islamic-art" : "posters-prints",
+    type: "physical", price: 20 + index, currency: "USD", description: "Synthetic browser test artwork",
+    available: index !== 2, tags: ["fixture"], images: [], source: "etsy",
+    url: "https://www.etsy.com/listing/" + (900000 + index),
+    image: "/landing-pages/secret-pathways-assets/generated/" + ["kage-sanmon-preview.webp", "kage-lantern-court.webp", "kage-moonwater.webp"][index % 3],
+  }));
+}
+
+test("Studio Gallery preserves navigation, filters, wishlist, bag, view and theme", async ({ page }, testInfo) => {
+  await page.route("**/api/etsy/products", route => route.fulfill({ json: { products: studioFixture(), configured: true } }));
+  await page.goto("/shop");
+  const stage = page.getByRole("region", { name: "Product gallery" });
+  const active = stage.locator(".artwork-stack-card.is-active");
+  const gallery = page.getByRole("button", { name: "Gallery", exact: true });
+  const grid = page.getByRole("button", { name: "Grid", exact: true });
+  await expect(gallery).toHaveAttribute("aria-pressed", "true");
+  await expect(active.getByRole("heading", { name: "Fixture artwork 1" })).toBeVisible();
+  await expect(stage.locator(".artwork-stack-card")).toHaveCount(3);
+  await expect(active.getByRole("link", { name: "VIEW ARTWORK" })).toHaveAttribute("href", "/shop/gallery-test-0");
+  await active.getByRole("button", { name: /Add Fixture artwork 1 to wishlist/ }).click();
+  await expect(active.getByRole("button", { name: /Remove Fixture artwork 1 from wishlist/ })).toHaveAttribute("aria-pressed", "true");
+  await active.getByRole("button", { name: "ADD TO BAG" }).click();
+  await expect(active.getByRole("button", { name: "IN YOUR BAG" })).toBeDisabled();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("sm-cart") || "[]").filter(item => item.id === "gallery-test-0").length)).toBe(1);
+  await active.getByRole("button", { name: "Enlarge artwork image" }).click();
+  await expect(page.getByRole("dialog", { name: "Enlarged artwork" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Enlarged artwork" })).not.toBeVisible();
+  await expect(active.getByRole("button", { name: "Enlarge artwork image" })).toBeFocused();
+  await page.getByRole("button", { name: "Next artwork" }).click();
+  await expect(active.getByRole("heading", { name: "Fixture artwork 2" })).toBeVisible();
+  await stage.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(active.getByRole("heading", { name: "Fixture artwork 3" })).toBeVisible();
+  await expect(active.getByRole("button", { name: "ADD TO BAG" })).toBeDisabled();
+  await page.keyboard.press("ArrowLeft");
+  await expect(active.getByRole("heading", { name: "Fixture artwork 2" })).toBeVisible();
+  await grid.click();
+  await expect(page.locator(".product-grid .product-card")).toHaveCount(3);
+  await page.reload();
+  await expect(grid).toHaveAttribute("aria-pressed", "true");
+  await gallery.click();
+  await expect(active.getByRole("heading", { name: "Fixture artwork 2" })).toBeVisible();
+  await page.getByRole("button", { name: "Islamic Art", exact: true }).click();
+  await expect(page.locator(".results-count")).toContainText("2 of 3");
+  await expect(stage.locator(".artwork-stack-card")).toHaveCount(2);
+  await expect(active.getByRole("heading", { name: "Fixture artwork 1" })).toBeVisible();
+  await page.goBack();
+  await expect(page.locator(".results-count")).toContainText("3 of 3");
+  await expect(active.getByRole("heading", { name: "Fixture artwork 2" })).toBeVisible();
+  await page.goForward();
+  await expect(page.locator(".results-count")).toContainText("2 of 3");
+  const initial = await page.locator("html").getAttribute("data-theme");
+  await testInfo.attach("studio-gallery-fixture-" + initial, { body: await page.screenshot({ animations: "disabled", fullPage: true }), contentType: "image/png" });
+  await page.locator(".theme-toggle").click();
+  await expect.poll(() => page.locator("html").getAttribute("data-theme")).not.toBe(initial);
+  await expect(active.getByRole("heading", { name: "Fixture artwork 1" })).toBeVisible();
+  await testInfo.attach("studio-gallery-fixture-" + await page.locator("html").getAttribute("data-theme"), { body: await page.screenshot({ animations: "disabled", fullPage: true }), contentType: "image/png" });
+  await grid.click();
+  await expect(page.locator(".product-grid .product-card")).toHaveCount(2);
+  await testInfo.attach("studio-grid-fixture", { body: await page.screenshot({ animations: "disabled", fullPage: true }), contentType: "image/png" });
+});
+
+test("Studio Gallery redirects every legacy category and retains exact filters", async ({ page, request }) => {
+  await page.route("**/api/etsy/products", route => route.fulfill({ json: { products: studioFixture(), configured: true } }));
+  const redirects = [["/collections", "/shop"], ...["palestine-identity", "islamic-art", "arabic-calligraphy", "digital-artwork", "posters-prints", "apparel"].map(slug => ["/collections/" + slug, "/shop?collection=" + slug])];
+  for (const [source, destination] of redirects) {
+    const response = await request.get(source, { maxRedirects: 0 });
+    expect(response.status(), source).toBe(308);
+    const location = new URL(response.headers().location, "http://127.0.0.1:3000");
+    expect(location.pathname + location.search).toBe(destination);
+  }
+  await page.goto("/collections/islamic-art");
+  await expect(page.getByRole("button", { name: "Islamic Art", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".results-count")).toContainText("2 of 3");
+  expect((await request.get("/collections/unknown-category")).status()).toBe(404);
+  const xml = await (await request.get("/sitemap.xml")).text();
+  expect(xml).not.toContain("/collections");
+  await expect(page.locator("header").getByRole("link", { name: "Collections", exact: true })).toHaveCount(0);
+});
+
+test("Studio Gallery remains usable with one, two and many products, drag and empty results", async ({ page }, testInfo) => {
+  let count = 1;
+  await page.route("**/api/etsy/products", route => route.fulfill({ json: { products: studioFixture(count), configured: true } }));
+  await page.goto("/shop");
+  const stage = page.getByRole("region", { name: "Product gallery" });
+  await expect(stage.locator(".artwork-stack-card")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Next artwork" })).toBeDisabled();
+  count = 2;
+  await page.reload();
+  await expect(stage.locator(".artwork-stack-card")).toHaveCount(2);
+  await page.getByRole("button", { name: "Next artwork" }).click();
+  await expect(stage.locator(".is-active h3")).toHaveText("Fixture artwork 2");
+  count = 24;
+  await page.goto("/shop?view=gallery");
+  await expect(stage.locator(".artwork-stack-card")).toHaveCount(5);
+  const image = stage.locator(".is-active .artwork-stack-image");
+  await image.scrollIntoViewIfNeeded();
+  const bounds = await image.boundingBox();
+  expect(bounds).not.toBeNull();
+  await page.mouse.move(bounds.x + bounds.width * .75, bounds.y + bounds.height * .35);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width * .25, bounds.y + bounds.height * .35, { steps: 8 });
+  await page.mouse.up();
+  await expect(stage.locator(".is-active h3")).toHaveText("Fixture artwork 2");
+  await expect(page).toHaveURL(/\/shop\?/);
+  await page.getByRole("searchbox").fill("nonexistent-phrase");
+  await expect(page.getByRole("heading", { name: /No pieces found this time/ })).toBeVisible();
+  await page.getByRole("button", { name: "CLEAR SEARCH & FILTERS" }).click();
+  await expect(stage.locator(".artwork-stack-card")).toHaveCount(5);
+  const sizes = testInfo.project.name === "native-mobile" ? [[320,568],[360,640],[375,667],[390,844],[430,932],[844,390],[768,1024],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1080]] : [[page.viewportSize().width,page.viewportSize().height]];
+  for (const [width,height] of sizes) {
+    await page.setViewportSize({width,height});
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    const card = await stage.locator(".is-active").boundingBox();
+    expect(card.x).toBeGreaterThanOrEqual(-1);
+    expect(card.x + card.width).toBeLessThanOrEqual(width+1);
+    if ([320,768,1440].includes(width)) await testInfo.attach("studio-gallery-fixture-" + width + "x" + height, {body:await page.screenshot({animations:"disabled",fullPage:true}),contentType:"image/png"});
+  }
+  count = 0;
+  await page.reload();
+  await expect(page.getByRole("heading", { name: /The collection is being curated/ })).toBeVisible();
+  await expect(stage).toHaveCount(0);
+});
