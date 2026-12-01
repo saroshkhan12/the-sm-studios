@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { request as httpRequest } from "node:http";
 import { inflateSync } from "node:zlib";
 
 function samplePngBrightness(png) {
@@ -478,4 +479,39 @@ test("contact form fields expose accessible names and required validation", asyn
     await expect(field).toHaveAttribute("required", "");
   }
   await expect(email).toHaveAttribute("type", "email");
+});
+
+test("contact API rejects oversized chunked JSON bodies without Content-Length", async ({}, testInfo) => {
+  test.skip(testInfo.project.name !== "native-mobile", "Run the raw HTTP payload-limit regression once.");
+
+  const payload = JSON.stringify({
+    name: "Audit Test",
+    email: "audit@example.com",
+    subject: "Payload limit regression",
+    message: "x".repeat(12_000)
+  });
+
+  const response = await new Promise((resolve, reject) => {
+    const request = httpRequest({
+      hostname: "127.0.0.1",
+      port: 3000,
+      path: "/api/contact",
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked"
+      }
+    }, (incoming) => {
+      let responseBody = "";
+      incoming.setEncoding("utf8");
+      incoming.on("data", (chunk) => { responseBody += chunk; });
+      incoming.on("end", () => resolve({ status: incoming.statusCode, body: responseBody }));
+    });
+
+    request.on("error", reject);
+    request.write(payload.slice(0, 6_000));
+    request.end(payload.slice(6_000));
+  });
+
+  expect(response.status).toBe(413);
 });
