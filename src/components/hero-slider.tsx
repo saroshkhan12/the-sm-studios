@@ -25,10 +25,10 @@ export type HeroSlide = {
 const fallbackSlide: HeroSlide = {
   id: "studio",
   eyebrow: "INDEPENDENT CREATIVE STUDIO",
-  firstLine: "Art that",
-  firstAccent: "speaks.",
-  secondLine: "Design that",
-  secondAccent: "connects.",
+  firstLine: "From activism to art —",
+  firstAccent: "",
+  secondLine: "",
+  secondAccent: "designs that speak.",
   description:
     "Meaningful artwork, expressive designs, and creative pieces inspired by culture, identity, and imagination.",
   alt: "",
@@ -71,7 +71,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
 
   return (
     <section
-      className="hero"
+      className="hero architectural-hero"
       aria-label="Featured artwork"
       aria-roledescription="carousel"
       tabIndex={0}
@@ -83,6 +83,7 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
         if (!(event.target instanceof HTMLElement) || !event.target.closest("[data-rotation-control]")) setAutoplayPaused(true);
       }}
     >
+      <div className="hero-architecture" aria-hidden="true"><span /><span /><span /><span className="hero-architecture-floor" /></div>
       <AnimatePresence mode="wait" initial={false}>
         <m.div
           key={`copy-${slide.id}`}
@@ -113,10 +114,10 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               href={slide.href}
               data-cursor="SHOP"
             >
-              EXPLORE THE COLLECTION <MoveUpRight size={16} aria-hidden="true" />
+              Explore the Gallery <MoveUpRight size={16} aria-hidden="true" />
             </MagneticLink>
-            <Link className="text-link light-link" href="/about">
-              OUR CREATIVE STORY <MoveUpRight size={15} aria-hidden="true" />
+            <Link className="btn btn-outline-light studio-hero-experience" href="/experience">
+              Enter the Experience <MoveUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
         </m.div>

@@ -3,6 +3,7 @@ import "./globals.css";
 import "./home.css";
 import "./theme.css";
 import "./liquid-glass.css";
+import "./architectural.css";
 import "./experience/experience.css";
 import { SiteShell } from "@/components/site-shell";
 import { AnimationProvider } from "@/components/animation-provider";

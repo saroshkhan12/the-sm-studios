@@ -215,12 +215,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             (() => {
               const active =
                 pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
-              const homeShopHighlight = pathname === "/" && item.href === "/shop";
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`glass-nav-link${active || homeShopHighlight ? " active" : ""}`}
+                  className={`glass-nav-link${active ? " active" : ""}`}
                   aria-current={active ? "page" : undefined}
                   aria-label={item.label}
                   data-cursor="OPEN"
@@ -262,7 +261,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               toggleTheme({ x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 });
             }}
           >
-            {theme === "dark" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+            <span className="theme-switch-track" aria-hidden="true"><span className="theme-switch-thumb" /><Sun /><Moon /></span>
           </MotionButton>
           <MotionButton
             type="button"
@@ -444,7 +443,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <h4>EXPLORE</h4>
             <Link href="/shop">All artwork</Link>
             <Link href="/about">Our story</Link>
-            <Link href="/experience">Immersive experience</Link>
+            <Link href="/experience">THE SM STUDIOS EXPERIENCE</Link>
           </m.div>
           <m.div variants={staggerItem}>
             <h4>CUSTOMER CARE</h4>
@@ -455,7 +454,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </m.div>
           <m.div variants={staggerItem}>
             <h4>ART &amp; EXPRESSION</h4>
-            <Link href="/shop">Explore the gallery</Link>
+            <Link href="/shop?collection=palestine-identity">Art &amp; identity</Link>
             <Link href="/wishlist">Saved artwork</Link>
           </m.div>
         </m.div>

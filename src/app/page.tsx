@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Diamond, Globe2, Heart, ShieldCheck } from "lucide-react";
 import { collections } from "@/data/catalog";
 import { readEtsyProducts } from "@/lib/etsy";
-import { CollectionCard } from "@/components/collection-card";
+import { CreativeWorlds } from "@/components/creative-worlds";
 import { ProductCard } from "@/components/product-card";
 import { HeroSlider } from "@/components/hero-slider";
 import { ScrollReveal, StaggerItem, StaggerReveal } from "@/components/scroll-reveal";
@@ -16,15 +16,12 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const products = await readEtsyProducts();
-  const featuredProducts = products.slice(0, 4);
+  const featuredProducts = products.filter(product => product.available && product.image).slice(0, 4);
 
-  const featuredCollections = collections
-    .filter((item) =>
-      products.some(
-        (product) => product.collection === item.slug && product.image,
-      ),
-    )
-    .slice(0, 4);
+  const featuredCollections = collections.map(item => ({
+    slug: item.slug, name: item.name, subtitle: item.subtitle, number: item.number,
+    image: products.find(product => product.collection === item.slug && product.image)?.image,
+  }));
 
   const philosophyArtwork =
     products.find(
@@ -37,12 +34,12 @@ export default async function Home() {
     {
       id: "identity",
       collection: "palestine-identity",
-      eyebrow: "INDEPENDENT CREATIVE STUDIO",
-      firstLine: "Art that",
-      firstAccent: "speaks.",
-      secondLine: "Design that",
-      secondAccent: "connects.",
-      description: "Meaningful artwork, expressive designs, and creative pieces inspired by culture, identity, and imagination.",
+      eyebrow: "THE SM STUDIOS · INDEPENDENT CREATIVE STUDIO",
+      firstLine: "From activism to art —",
+      firstAccent: "",
+      secondLine: "",
+      secondAccent: "designs that speak.",
+      description: "Creative work with a point of view. Art that carries stories, culture and connection.",
       href: "/shop",
     },
     {
@@ -81,7 +78,7 @@ export default async function Home() {
   });
 
   return (
-    <>
+    <div className="architectural-home">
       <HeroSlider slides={heroSlides} />
 
 <section className="brand-values" aria-label="Studio values">
@@ -126,7 +123,7 @@ export default async function Home() {
 
           <ScrollReveal className="editorial-manifesto-copy" variant="slideInRight">
             <span className="eyebrow light">OUR CREATIVE PHILOSOPHY</span>
-            <h2>From activism<br />to art —<br /><em>designs that speak.</em></h2>
+            <h2>Art, culture and<br /><em>meaningful expression.</em></h2>
             <span className="manifesto-rule" aria-hidden="true"></span>
             <p>
               Every design begins with an idea. Every artwork carries a story.
@@ -134,9 +131,7 @@ export default async function Home() {
               way to express identity, preserve culture, communicate emotion,
               and connect people through art.
             </p>
-            <p className="manifesto-signature">
-              A creative platform for ideas with meaning.
-            </p>
+            
             <Link href="/about" className="manifesto-link">
               GET TO KNOW THE STUDIO <ArrowUpRight size={17} />
             </Link>
@@ -148,7 +143,7 @@ export default async function Home() {
         <ScrollReveal className="home-collections-intro">
           <div className="home-collections-title">
             <span className="eyebrow">THE WORLD OF THE STUDIO</span>
-            <h2 id="home-collections-title">Explore our <em>collections.</em></h2>
+            <h2 id="home-collections-title">Explore the <em>creative worlds.</em></h2>
           </div>
           <div className="home-collections-description">
             <p>Six distinct creative worlds, brought together by art with meaning. Discover pieces shaped by culture, identity and imagination.</p>
@@ -157,18 +152,7 @@ export default async function Home() {
             </Link>
           </div>
         </ScrollReveal>
-        <StaggerReveal className="collection-grid home-collection-grid">
-          {featuredCollections.map((item, index) => (
-            <StaggerItem className="collection-reveal" key={item.slug}>
-              <CollectionCard
-                item={item}
-                index={index}
-                image={products.find((product) => product.collection === item.slug && product.image)?.image}
-                sizes="(max-width: 650px) 44vw, (max-width: 1000px) 44vw, 23vw"
-              />
-            </StaggerItem>
-          ))}
-        </StaggerReveal>
+        <CreativeWorlds items={featuredCollections} />
       </section>
 
 <section className="featured-section">
@@ -176,14 +160,14 @@ export default async function Home() {
           <ScrollReveal className="section-heading">
             <div>
               <span className="eyebrow light">THE STUDIO EDIT</span>
-              <h2>Featured <em>artwork.</em></h2>
+              <h2>Curated works <em>from the studio.</em></h2>
             </div>
             <Link className="text-link light-link" href="/shop">
               DISCOVER THE SHOP <ArrowUpRight size={15} />
             </Link>
           </ScrollReveal>
           {featuredProducts.length ? (
-            <StaggerReveal className="product-grid">
+            <StaggerReveal className="product-grid studio-editorial-products">
               {featuredProducts.map((product) => (
                 <StaggerItem key={product.id}>
                   <ProductCard product={product} />
@@ -216,30 +200,17 @@ export default async function Home() {
         </div>
         <div className="studio-experience-copy">
           <span className="studio-experience-kicker">BEYOND THE GALLERY</span>
-          <h2 id="studio-experience-title">A world to <em>step into.</em></h2>
-          <p>Explore Kage, a five-chapter night walk through a Kyoto mountain temple. Discover another side of the studio through light, space and movement.</p>
+          <h2 id="studio-experience-title">THE SM STUDIOS <em>EXPERIENCE</em></h2>
+          <p className="studio-experience-tagline">Where stillness reveals the unseen.</p>
+          <p>A five-chapter cinematic journey through a Japanese mountain temple after dark.</p>
           <Link href="/experience" className="studio-experience-link">ENTER THE EXPERIENCE <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          <Link href="/experience/quiet-garden" className="studio-experience-secondary">Visit The Quiet Garden</Link>
         </div>
       </section>
 
-      <section className="newsletter">
-        <ScrollReveal>
-          <span className="eyebrow light">A NOTE FROM THE STUDIO</span>
-          <h2>A little more art<br /><em>in your inbox.</em></h2>
-          <p>
-            We’re preparing a thoughtful way to share new artwork, collection
-            notes and studio updates.
-          </p>
-        </ScrollReveal>
-        <ScrollReveal className="newsletter-action" variant="slideInRight">
-          <span className="eyebrow light">NEWSLETTER SIGN-UP IS NOT LIVE YET</span>
-          <p>Until then, get in touch with the studio directly.</p>
-          <Link className="btn btn-light" href="/contact">
-            CONTACT THE STUDIO <ArrowUpRight size={15} />
-          </Link>
-        </ScrollReveal>
+      <section className="studio-invitation" aria-labelledby="studio-invitation-title">
+        <div><span className="eyebrow">AN OPEN INVITATION</span><h2 id="studio-invitation-title">Let's create something <em>meaningful.</em></h2></div>
+        <div><p>Discover the artwork, get to know the studio or start a conversation.</p><div className="studio-invitation-actions"><Link className="btn btn-light" href="/contact">CONTACT THE STUDIO <ArrowUpRight size={16} aria-hidden="true" /></Link><Link className="text-link" href="/shop">EXPLORE THE GALLERY <ArrowUpRight size={15} aria-hidden="true" /></Link></div></div>
       </section>
-    </>
+    </div>
   );
 }
