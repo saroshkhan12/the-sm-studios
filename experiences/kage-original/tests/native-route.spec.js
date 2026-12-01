@@ -151,13 +151,12 @@ test("the integrated WebGL scene advances through all five chapters", async ({ p
 test("public storefront routes retain the Liquid Glass shell across responsive viewports", async ({ page }, testInfo) => {
   const routes = [
     { path: "/", name: "home", selector: ".hero" },
-    { path: "/collections", name: "collections", selector: ".collection-grid-page" },
-    { path: "/collections/palestine-identity", name: "collection-palestine", selector: ".page-hero" },
-    { path: "/collections/islamic-art", name: "collection-islamic", selector: ".page-hero" },
-    { path: "/collections/arabic-calligraphy", name: "collection-calligraphy", selector: ".page-hero" },
-    { path: "/collections/digital-artwork", name: "collection-digital", selector: ".page-hero" },
-    { path: "/collections/posters-prints", name: "collection-prints", selector: ".page-hero" },
-    { path: "/collections/apparel", name: "collection-apparel", selector: ".page-hero" },
+    { path: "/shop?collection=palestine-identity", name: "collection-palestine", selector: ".shop-toolbar" },
+    { path: "/shop?collection=islamic-art", name: "collection-islamic", selector: ".shop-toolbar" },
+    { path: "/shop?collection=arabic-calligraphy", name: "collection-calligraphy", selector: ".shop-toolbar" },
+    { path: "/shop?collection=digital-artwork", name: "collection-digital", selector: ".shop-toolbar" },
+    { path: "/shop?collection=posters-prints", name: "collection-prints", selector: ".shop-toolbar" },
+    { path: "/shop?collection=apparel", name: "collection-apparel", selector: ".shop-toolbar" },
     { path: "/shop", name: "shop", selector: ".shop-toolbar" },
     { path: "/about", name: "story", selector: ".our-story-page" },
     { path: "/contact", name: "contact", selector: ".contact-form-premium" },
@@ -203,7 +202,6 @@ test("public storefront key pages remain readable and overflow-free in both them
 
   const routes = [
     { path: "/", name: "home", selector: ".hero" },
-    { path: "/collections", name: "collections", selector: ".collection-grid-page" },
     { path: "/shop", name: "shop", selector: ".shop-toolbar" },
     { path: "/about", name: "story", selector: ".our-story-page" },
     { path: "/contact", name: "contact", selector: ".contact-form-premium" },
@@ -478,9 +476,9 @@ test("private account pages expose noindex and public pages have distinct canoni
     await page.goto(route);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   }
-  for (const route of ["/", "/shop", "/collections", "/collections/palestine-identity", "/contact", "/about", "/experience", "/experience/quiet-garden"]) {
+  for (const route of ["/", "/shop", "/contact", "/about", "/experience", "/experience/quiet-garden"]) {
     await page.goto(route, { waitUntil: "domcontentloaded" });
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://smstudios.khansproduction.pk" + route);
+    await expect.poll(async () => { const href = await page.locator('link[rel="canonical"]').getAttribute("href"); return href ? new URL(href).href : null; }).toBe(new URL(route, "https://smstudios.khansproduction.pk").href);
   }
   const robots = await request.get("/robots.txt");
   expect(robots.ok()).toBe(true);
@@ -518,6 +516,7 @@ test("shop supports multiword searches regardless of word order and filters by t
   await page.route("**/api/etsy/products", route => route.fulfill({ json: { products: fixture, configured: true } }));
   await page.goto("/shop");
   const search = page.getByRole("searchbox", { name: /Search products by name/ });
+  await page.getByRole("button", { name: "Grid", exact: true }).click();
   await search.fill("print olive");
   await expect(page.locator(".results-count")).toContainText("2 of 2");
   await page.getByRole("button", { name: "Physical", exact: true }).click();

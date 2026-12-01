@@ -36,8 +36,8 @@ import { CustomCursor } from "@/components/custom-cursor";
 import { useTheme } from "@/components/theme-provider";
 
 const navigation = [
+  { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
-  { label: "Collections", href: "/collections" },
   { label: "Our Story", href: "/about" },
   { label: "Experience", href: "/experience" },
   { label: "Contact", href: "/contact" },
@@ -214,7 +214,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           {navigation.map((item) => (
             (() => {
               const active =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
+                pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
               const homeShopHighlight = pathname === "/" && item.href === "/shop";
               return (
                 <Link
@@ -351,7 +351,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               >
                 {navigation.map((item, index) => {
                   const active =
-                    pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
                   return (
                     <m.div key={item.href} variants={reduceMotion ? undefined : staggerItem}>
                       <Link
@@ -443,7 +443,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <m.div variants={staggerItem}>
             <h4>EXPLORE</h4>
             <Link href="/shop">All artwork</Link>
-            <Link href="/collections">Collections</Link>
             <Link href="/about">Our story</Link>
             <Link href="/experience">Immersive experience</Link>
           </m.div>
@@ -456,7 +455,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </m.div>
           <m.div variants={staggerItem}>
             <h4>ART &amp; EXPRESSION</h4>
-            <Link href="/collections">Explore collections</Link>
+            <Link href="/shop">Explore the gallery</Link>
             <Link href="/wishlist">Saved artwork</Link>
           </m.div>
         </m.div>

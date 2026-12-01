@@ -54,7 +54,7 @@ export default async function Home() {
       secondLine: "A study in",
       secondAccent: "balance.",
       description: "A study in form, light and devotion.",
-      href: "/collections/islamic-art",
+      href: "/shop?collection=islamic-art",
     },
     {
       id: "digital-artwork",
@@ -65,7 +65,7 @@ export default async function Home() {
       secondLine: "Ideas without",
       secondAccent: "edges.",
       description: "Original worlds for your space.",
-      href: "/collections/digital-artwork",
+      href: "/shop?collection=digital-artwork",
     },
   ].flatMap((slide) => {
     const product = products.find((item) => item.collection === slide.collection && item.image);
@@ -152,8 +152,8 @@ export default async function Home() {
           </div>
           <div className="home-collections-description">
             <p>Six distinct creative worlds, brought together by art with meaning. Discover pieces shaped by culture, identity and imagination.</p>
-            <Link className="text-link" href="/collections">
-              VIEW ALL COLLECTIONS <ArrowUpRight size={15} />
+            <Link className="text-link" href="/shop">
+              EXPLORE THE GALLERY <ArrowUpRight size={15} />
             </Link>
           </div>
         </ScrollReveal>

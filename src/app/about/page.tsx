@@ -173,7 +173,7 @@ export default async function About() {
               We believe art is more than something you see. It&apos;s something
               you feel, connect with and carry with you.
             </p>
-            <Link href="/collections" className="story-primary-link">
+            <Link href="/shop" className="story-primary-link">
               EXPLORE OUR WORLD <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
             <span className="story-hero-index" aria-hidden="true">01 / THE STUDIO</span>
@@ -335,7 +335,7 @@ export default async function About() {
             Every piece is an invitation to find your own connection with the
             image, the idea or the story behind it.
           </p>
-          <Link className="story-text-link" href="/collections">
+          <Link className="story-text-link" href="/shop">
             DISCOVER THE COLLECTIONS <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         </ScrollReveal>
@@ -383,7 +383,7 @@ export default async function About() {
             Explore expressive artwork and creative designs inspired by culture,
             identity and imagination.
           </p>
-          <Link href="/collections" className="story-primary-link">
+          <Link href="/shop" className="story-primary-link">
             EXPLORE THE COLLECTION <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </ScrollReveal>

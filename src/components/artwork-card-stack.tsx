@@ -48,8 +48,9 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
     if (count > 1) onSelect(items[(active + direction + count) % count].id);
   }
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (!event.isPrimary || event.button !== 0 || (event.target as Element).closest("a,button,input,select")) return;
+    if (!event.isPrimary || event.button !== 0) return;
     suppressClick.current = false;
+    if ((event.target as Element).closest("a,button,input,select")) return;
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -81,7 +82,7 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
   if (!product) return null;
   const collection = collections.find(item => item.slug === product.collection);
   // The original stack wraps around; choose unique neighbors even for 1–4 items.
-  const neighbors = [-2, 2, -1, 1, 0].map(offset => ({ offset, index: (active + offset + count) % count }))
+  const neighbors = [-2, 2, -1, 1, 0].map(offset => ({ offset, index: (active + offset + 2 * count) % count }))
     .filter(({ offset, index }, _, all) => !all.some(other => other.index === index && (Math.abs(other.offset) < Math.abs(offset) || (Math.abs(other.offset) === Math.abs(offset) && other.offset < offset))));
   return (
     <section className="artwork-stack-section studio-product-stack" aria-label="The Studio Gallery">

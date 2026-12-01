@@ -107,7 +107,7 @@ export default async function EtsyProductPage({ params }: PageProps) {
       </div>
       {related.length > 0 && (
         <section className="studio-related-artwork" aria-labelledby="related-artwork-title">
-          <div className="section-heading"><div><span className="eyebrow">CONTINUE EXPLORING</span><h2 id="related-artwork-title">More from this <em>collection.</em></h2></div><Link href={"/collections/" + product.collection} className="text-link">VIEW COLLECTION</Link></div>
+          <div className="section-heading"><div><span className="eyebrow">CONTINUE EXPLORING</span><h2 id="related-artwork-title">More from this <em>collection.</em></h2></div><Link href={"/shop?collection=" + encodeURIComponent(product.collection)} className="text-link">VIEW COLLECTION</Link></div>
           <div className="product-grid">{related.map(item => <ProductCard key={item.id} product={item} />)}</div>
         </section>
       )}
