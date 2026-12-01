@@ -168,3 +168,12 @@ footer.footer.glass-footer[data-public-footer] .footer-top>div:first-child{grid-
 @media(max-width:360px){header.header.glass-header[data-public-header]{grid-template-columns:34px minmax(0,1fr) auto;padding-inline:5px;gap:3px}header.header.glass-header[data-public-header] .icon-btn,header.header.glass-header[data-public-header] .theme-toggle{width:34px;min-width:34px;height:36px}header.header.glass-header[data-public-header] .header-actions{gap:2px}header.header.glass-header[data-public-header] .wordmark-type small{display:none}.architectural-home .architectural-hero h1{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.worlds-card,.theme-switch-thumb{transition:none!important}}
 @supports not (backdrop-filter:blur(1px)){header.header.glass-header[data-public-header]{background:var(--arch-surface)}}
+
+/* Extend the architectural surface language to the existing commerce components. */
+main[data-public-main] .studio-gallery-page .studio-product-stack{background:radial-gradient(ellipse at 50% 20%,#9c795026,transparent 62%),var(--arch-bg);border-color:var(--arch-edge)}
+main[data-public-main] .studio-product-stack .artwork-stack-card.is-active{border-color:#c6a477;box-shadow:0 18px 50px #0003,0 0 0 2px #c6a47725,inset 0 1px 0 #ffffff24}
+main[data-public-main] .studio-gallery-page .studio-gallery-toolbar .studio-collection-selector{box-shadow:inset 0 1px 0 #ffffff18}
+main[data-public-main] .product-detail-copy.glass-surface{border-radius:14px;border-color:var(--arch-edge);backdrop-filter:none}
+main[data-public-main] .contact-form-premium{border-radius:14px}
+main[data-public-main] .studio-editorial-products .product-card .product-info h3{-webkit-line-clamp:unset}
+@media(min-width:701px) and (max-width:1050px){header.header.glass-header[data-public-header] .theme-toggle{width:64px;min-width:64px}.theme-switch-thumb{width:26px;height:26px;transform:translate(-50%,-50%) translateX(14px)}html[data-theme=light] .theme-switch-thumb{transform:translate(-50%,-50%) translateX(-14px)}}

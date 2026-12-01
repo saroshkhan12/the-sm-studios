@@ -399,7 +399,7 @@ test("canonical Kage renders live and advances through all five authored chapter
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/experience");
-  await expect(page.getByRole("heading", { name: /Kage — a night walk/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "THE SM STUDIOS EXPERIENCE", exact: true })).toBeVisible();
   await expect(page.locator("header[data-public-header]")).toBeVisible();
   const frame = page.frameLocator(".sm-kage iframe");
   await expect(frame.locator("#pre")).toHaveClass(/done/, { timeout: 90000 });
@@ -477,8 +477,14 @@ test("private account pages expose noindex and public pages have distinct canoni
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   }
   for (const route of ["/", "/shop", "/contact", "/about", "/experience", "/experience/quiet-garden"]) {
-    await page.goto(route, { waitUntil: "domcontentloaded" });
-    await expect.poll(async () => { const href = await page.locator('link[rel="canonical"]').getAttribute("href"); return href ? new URL(href).href : null; }).toBe(new URL(route, "https://smstudios.khansproduction.pk").href);
+    // Read server-rendered metadata without initializing two expensive WebGL routes just to inspect <head>.
+    const response = await request.get(route);
+    expect(response.ok(), route).toBe(true);
+    const html = await response.text();
+    const tag = html.match(/<link\b[^>]*\brel="canonical"[^>]*>/i)?.[0];
+    const href = tag?.match(/\bhref="([^"]+)"/i)?.[1];
+    expect(href, `Canonical missing for ${route}`).toBeTruthy();
+    expect(new URL(href).href, route).toBe(new URL(route, "https://smstudios.khansproduction.pk").href);
   }
   const robots = await request.get("/robots.txt");
   expect(robots.ok()).toBe(true);
@@ -654,4 +660,50 @@ test("Studio Gallery remains usable with one, two and many products, drag and em
   await page.reload();
   await expect(page.getByRole("heading", { name: /The collection is being curated/ })).toBeVisible();
   await expect(stage).toHaveCount(0);
+});
+
+
+test("architectural homepage keeps artwork and theme controls accessible at every device width", async ({ page }, testInfo) => {
+  test.setTimeout(180000);
+  await page.goto("/");
+  await expect(page.locator(".architectural-home .hero")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Enter the Experience", exact: true })).toHaveAttribute("href", "/experience");
+  await expect(page.getByText("NEWSLETTER SIGN-UP IS NOT LIVE YET")).toHaveCount(0);
+  const worlds = page.getByRole("region", { name: "Creative worlds" });
+  await expect(worlds.locator(".worlds-card.is-active h3")).toHaveText("Palestine & Identity");
+  await page.getByRole("button", { name: "Next creative world" }).click();
+  await expect(worlds.locator(".worlds-card.is-active h3")).toHaveText("Islamic Art");
+  await expect(page.getByRole("link", { name: "Explore Islamic Art" })).toHaveAttribute("href", "/shop?collection=islamic-art");
+  await worlds.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(worlds.locator(".worlds-card.is-active h3")).toHaveText("Arabic Calligraphy");
+  const sizes = testInfo.project.name === "native-mobile" ? [[320,568],[360,640],[375,667],[390,844],[393,852],[414,896],[430,932],[844,390],[768,1024],[820,1180],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1080],[2560,1440],[3440,1440]] : [[page.viewportSize().width,page.viewportSize().height]];
+  for (const [width,height] of sizes) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    const theme = page.locator("header[data-public-header] .theme-toggle");
+    await expect(theme).toBeVisible();
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector("header[data-public-header]");
+      const wordmark = header.querySelector(".glass-wordmark").getBoundingClientRect();
+      const actions = header.querySelector(".header-actions").getBoundingClientRect();
+      const art = document.querySelector(".hero-art").getBoundingClientRect();
+      return { left:art.left,right:art.right,viewport:document.documentElement.clientWidth,wordmarkRight:wordmark.right,actionsLeft:actions.left };
+    });
+    expect(metrics.wordmarkRight, width+"px wordmark").toBeLessThanOrEqual(metrics.actionsLeft+1);
+    expect(metrics.left, width+"px artwork left").toBeGreaterThanOrEqual(-1);
+    expect(metrics.right, width+"px artwork right").toBeLessThanOrEqual(metrics.viewport+1);
+    if ([320,390,768,1440].includes(width)) {
+      for (const wanted of ["dark","light"]) {
+        if (await page.locator("html").getAttribute("data-theme") !== wanted) await theme.click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme",wanted);
+        await expect(worlds.locator(".worlds-card.is-active h3")).toHaveText("Arabic Calligraphy");
+        await testInfo.attach("architectural-home-"+wanted+"-"+width,{body:await page.screenshot({animations:"disabled",fullPage:true}),contentType:"image/png"});
+      }
+    }
+  }
+  await page.getByRole("link", { name: "Explore Arabic Calligraphy" }).click();
+  await expect(page).toHaveURL(/collection=arabic-calligraphy/);
+  await expect(page.getByRole("button",{name:"Arabic Calligraphy",exact:true})).toHaveAttribute("aria-pressed","true");
 });
