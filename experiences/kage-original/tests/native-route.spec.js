@@ -13,7 +13,7 @@ async function centerChapter(page, chapter) {
 test("native experience shares the storefront shell and renders all five chapters", async ({ page }, testInfo) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto("/experience");
+  await page.goto("/experience/quiet-garden");
   await expect(page.locator(".wordmark")).toBeVisible();
   await expect(page.getByRole("heading", { name: /A quiet place between worlds/i })).toBeVisible();
   await expect(page.locator(".sm-experience .chapter")).toHaveCount(5);
@@ -32,14 +32,14 @@ test("native experience shares the storefront shell and renders all five chapter
 });
 
 test("chapter navigation scrolls within the immersive route", async ({ page }) => {
-  await page.goto("/experience");
+  await page.goto("/experience/quiet-garden");
   await page.locator('.sm-experience .chapter-nav a[aria-label="Still water"]').click();
   await expect(page).toHaveURL(/#water$/);
   await expect(page.locator("#water")).toBeVisible();
 });
 
 test("the shared site navigation remains available and the final chapter returns to the store", async ({ page }, testInfo) => {
-  await page.goto("/experience");
+  await page.goto("/experience/quiet-garden");
   await expect(page.locator(".header")).toBeVisible();
   await page.locator("#return").scrollIntoViewIfNeeded();
   await page.getByRole("link", { name: /RETURN TO THE STUDIO/i }).click();
@@ -70,7 +70,7 @@ test("the shared site navigation remains available and the final chapter returns
 });
 
 test("motion control and shared theme toggle remain interactive", async ({ page }) => {
-  await page.goto("/experience");
+  await page.goto("/experience/quiet-garden");
   const motion = page.locator("#motion-toggle");
   await motion.click();
   await expect(motion).toHaveAttribute("aria-pressed", "true");
@@ -89,7 +89,7 @@ test("motion control and shared theme toggle remain interactive", async ({ page 
 
 test("document scrolling advances the experience on small mobile screens without overflow", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/experience");
+  await page.goto("/experience/quiet-garden");
   const root = page.locator(".sm-experience");
   const scene = page.locator("#scene");
   await expect(scene).toBeVisible();
@@ -118,7 +118,7 @@ test("the integrated WebGL scene advances through all five chapters", async ({ p
   );
   test.setTimeout(90000);
 
-  await page.goto("/experience");
+  await page.goto("/experience/quiet-garden");
   const root = page.locator(".sm-experience");
   const canvas = page.locator("#scene canvas");
   await expect(canvas).toBeVisible({ timeout: 30000 });
@@ -386,4 +386,38 @@ test("contact API rejects oversized chunked JSON bodies without Content-Length",
   });
 
   expect(response.status).toBe(413);
+});
+
+
+test("canonical Kage renders live and advances through all five authored chapters", async ({ page }, testInfo) => {
+  test.setTimeout(180000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/experience");
+  await expect(page.getByRole("heading", { name: /Kage — a night walk/i })).toBeVisible();
+  await expect(page.locator("header[data-public-header]")).toBeVisible();
+  const frame = page.frameLocator(".sm-kage iframe");
+  await expect(frame.locator("#pre")).toHaveClass(/done/, { timeout: 90000 });
+  const canvas = frame.locator("#gl");
+  await expect(canvas).toBeVisible();
+  await expect(frame.locator("section[data-cam]")).toHaveCount(5);
+  for (const id of ["hero", "gate", "pathways", "lessons", "eternity", "lessons", "pathways", "gate", "hero"]) {
+    const section = frame.locator("#" + id);
+    await section.evaluate(el => window.scrollTo({ top: el.offsetTop, behavior: "instant" }));
+    const index = Number(await section.getAttribute("data-cam"));
+    await expect.poll(() => canvas.evaluate(el => {
+      const k = window.__kage;
+      return !!k && !k.fallback && !k.renderer.getContext().isContextLost() &&
+        Math.abs(k.RIG.smooth - k.RIG.prog) < .08 && k.renderer.info.render.calls > 0;
+    }), { timeout: 30000 }).toBe(true);
+    const progress = await canvas.evaluate(() => ({ actual: window.__kage.RIG.prog }));
+    expect(Number.isFinite(progress.actual)).toBe(true);
+    if (index === 0) expect(progress.actual).toBeLessThan(.15);
+    await testInfo.attach("kage-" + id, { body: await canvas.screenshot(), contentType: "image/png" });
+  }
+  const originalTheme = await page.locator("html").getAttribute("data-theme");
+  await page.locator(".theme-toggle").click();
+  await expect.poll(() => page.locator("html").getAttribute("data-theme")).not.toBe(originalTheme);
+  await expect(canvas).toBeVisible();
+  expect(errors).toEqual([]);
 });

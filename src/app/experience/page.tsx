@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { ExperienceClient } from "@/components/experience/experience-client";
+import { KageExperience } from "@/components/experience/kage-experience";
+import "./kage.css";
 
 export const metadata: Metadata = {
-  title: "The Quiet Garden — An Immersive Experience | THE SM STUDIOS",
-  description:
-    "Explore The Quiet Garden, an original immersive storytelling experience by THE SM STUDIOS. Five chapters. One quiet journey.",
+  title: "Kage — An Immersive Night Walk | THE SM STUDIOS",
+  description: "Explore Kage, a five-chapter WebGL journey through a Kyoto mountain temple after dark.",
 };
 
 export default function ExperiencePage() {
-  return <ExperienceClient />;
+  return <KageExperience />;
 }

@@ -1,0 +1,99 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useState, useRef } from "react";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { LandingPageFrame } from "./threeui/LandingPageFrame";
+import { GEIST, INSTRUMENT_SERIF, NEWSREADER, usePageTypography, type PageFont, type PageTypographyRecipe } from "./threeui/pageTypography";
+
+const ONEST: PageFont = {
+  value: "onest", label: "Onest",
+  stack: "'Onest', system-ui, -apple-system, 'Helvetica Neue', sans-serif",
+};
+const px = (value: number) => `${Number(value.toFixed(3))}px`;
+// The original registered Kage typography recipe, isolated from unrelated pages.
+const KAGE_TYPOGRAPHY: PageTypographyRecipe = {
+  headingFonts: [ONEST, INSTRUMENT_SERIF, NEWSREADER, GEIST],
+  bodyFonts: [ONEST, GEIST, NEWSREADER, INSTRUMENT_SERIF],
+  headingWeights: ["400", "500", "600", "700"],
+  headingWeight: "400",
+  bodyWeights: ["300", "400", "500", "600"],
+  bodyWeight: "300",
+  primaryColor: "#e0231c",
+  headingSize: [30, 46, 72],
+  bodySize: [13, 17, 24],
+  headingLetterSpacing: [-0.06, -0.012, 0.12],
+  css: (type) => `
+:root {
+  --vermilion: ${type.primary};
+  --ember: ${type.retone("#ff5a3c")};
+}
+body { font-family: ${type.body}; }
+body, .body, .body-lg, .num { font-weight: ${type.bodyWeight}; }
+h1:not(.jp), h2:not(.jp), h3:not(.jp), .display:not(.jp) {
+  font-family: ${type.heading};
+  font-weight: ${type.headingWeight};
+}
+.display { letter-spacing: ${type.headingLetterSpacing}em; }
+.h-hero { font-size: clamp(26px, 3.05vw, ${px(type.headingSize)}); }
+.h-sec { font-size: clamp(30px, 4vw, ${px((type.headingSize * 60) / 46)}); }
+.body-lg { font-size: clamp(14px, 1.02vw, ${px(type.bodySize)}); }
+.body { font-size: ${px(Math.max(11, type.bodySize - 3))}; }
+`,
+};
+
+export function KageExperience() {
+  const [revision, setRevision] = useState(0);
+  const [status, setStatus] = useState<"loading" | "loaded" | "lost" | "unavailable">("loading");
+  const observed = useRef(new WeakSet<Document>());
+  const customization = usePageTypography(KAGE_TYPOGRAPHY, {
+    headingFont: "onest", bodyFont: "onest", headingWeight: "400",
+    bodyWeight: "300", primaryColor: "#e0231c", headingSize: 46,
+    bodySize: 17, headingLetterSpacing: -0.012,
+  });
+  const observeScene = useCallback((frame: HTMLIFrameElement) => {
+    const doc = frame.contentDocument;
+    if (!doc || doc.readyState === "loading" || doc.URL === "about:blank") return;
+    const canvas = doc.querySelector("#gl");
+    if (!canvas) { setStatus("unavailable"); return; }
+    if (observed.current.has(doc)) return;
+    observed.current.add(doc);
+    setStatus("loaded");
+    canvas.addEventListener("webglcontextlost", () => setStatus("lost"), { once: true });
+  }, []);
+
+  function restart() {
+    setStatus("loading");
+    setRevision((current) => current + 1);
+  }
+
+  return (
+    <section className="sm-kage" aria-labelledby="kage-title">
+      <div className="sm-kage-bar">
+        <div className="sm-kage-brand">
+          <span>THE SM STUDIOS / IMMERSIVE EDITION</span>
+          <h1 id="kage-title">Kage <i>— a night walk</i></h1>
+        </div>
+        <div className="sm-kage-actions">
+          <button type="button" onClick={restart} aria-label="Restart Kage experience"><RotateCcw size={16} aria-hidden="true" /> Restart</button>
+          <a href="/landing-pages/kage.html" target="_blank" rel="noopener noreferrer">Full view <ArrowUpRight size={16} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <div className="sm-kage-stage">
+        <LandingPageFrame key={revision} className="sm-kage-frame" title="Kage — Where stillness reveals the unseen" sourceUrl="/landing-pages/kage.html" customization={customization} applyScene={observeScene} />
+        {status === "loading" && <p className="sm-kage-status" role="status">Loading the original Kage document…</p>}
+        {(status === "lost" || status === "unavailable") && (
+          <div className="sm-kage-status sm-kage-error" role="status">
+            <p>{status === "lost" ? "The graphics context was interrupted." : "The experience document could not load."}</p>
+            <button type="button" onClick={restart}>Reload experience</button>
+          </div>
+        )}
+      </div>
+      <div className="sm-kage-colophon">
+        <p>Five chapters. Scroll inside the scene to explore Kyoto after dark.</p>
+        <Link href="/experience/quiet-garden">Explore The Quiet Garden <ArrowUpRight size={15} aria-hidden="true" /></Link>
+      </div>
+      <noscript><p><a href="/landing-pages/kage.html">Open Kage directly</a> or <a href="/experience/quiet-garden">visit The Quiet Garden</a>.</p></noscript>
+    </section>
+  );
+}
