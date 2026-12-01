@@ -274,6 +274,12 @@ test("public storefront routes retain the Liquid Glass shell across responsive v
   const routes = [
     { path: "/", name: "home", selector: ".hero" },
     { path: "/collections", name: "collections", selector: ".collection-grid-page" },
+    { path: "/collections/palestine-identity", name: "collection-palestine", selector: ".page-hero" },
+    { path: "/collections/islamic-art", name: "collection-islamic", selector: ".page-hero" },
+    { path: "/collections/arabic-calligraphy", name: "collection-calligraphy", selector: ".page-hero" },
+    { path: "/collections/digital-artwork", name: "collection-digital", selector: ".page-hero" },
+    { path: "/collections/posters-prints", name: "collection-prints", selector: ".page-hero" },
+    { path: "/collections/apparel", name: "collection-apparel", selector: ".page-hero" },
     { path: "/shop", name: "shop", selector: ".shop-toolbar" },
     { path: "/about", name: "story", selector: ".our-story-page" },
     { path: "/contact", name: "contact", selector: ".contact-form-premium" },
@@ -282,7 +288,8 @@ test("public storefront routes retain the Liquid Glass shell across responsive v
   ];
 
   for (const route of routes) {
-    await page.goto(route.path);
+    const response = await page.goto(route.path);
+    expect(response?.status(), `Unexpected response for ${route.path}`).toBeLessThan(400);
     const header = page.locator("header[data-public-header]");
     await expect(header).toBeVisible();
     await expect(page.locator("main[data-public-main]")).toBeVisible();
@@ -292,7 +299,7 @@ test("public storefront routes retain the Liquid Glass shell across responsive v
       viewportWidth: document.documentElement.clientWidth,
       documentWidth: document.documentElement.scrollWidth
     }));
-    expect(metrics.documentWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    expect(metrics.documentWidth, `Horizontal overflow on ${route.path}`).toBeLessThanOrEqual(metrics.viewportWidth + 1);
 
     const screenshot = await page.screenshot({ animations: "disabled" });
     await testInfo.attach(`public-${route.name}-${testInfo.project.name}`, {
@@ -300,4 +307,83 @@ test("public storefront routes retain the Liquid Glass shell across responsive v
       contentType: "image/png"
     });
   }
+});
+
+test("public storefront key pages remain readable and overflow-free in both themes at phone, tablet and laptop widths", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "native-mobile", "Run the storefront theme and viewport matrix once to avoid duplicate route loads.");
+
+  const routes = [
+    { path: "/", name: "home", selector: ".hero" },
+    { path: "/collections", name: "collections", selector: ".collection-grid-page" },
+    { path: "/shop", name: "shop", selector: ".shop-toolbar" },
+    { path: "/about", name: "story", selector: ".our-story-page" },
+    { path: "/contact", name: "contact", selector: ".contact-form-premium" },
+    { path: "/cart", name: "cart", selector: ".cart-panel" },
+    { path: "/wishlist", name: "wishlist", selector: ".page-hero" }
+  ];
+  const viewports = [
+    { width: 360, height: 780, label: "phone" },
+    { width: 768, height: 1024, label: "tablet" },
+    { width: 1024, height: 768, label: "tablet-landscape" },
+    { width: 1280, height: 800, label: "laptop" }
+  ];
+
+  await page.addInitScript(() => {
+    const requestedTheme = new URL(window.location.href).searchParams.get("__auditTheme");
+    if (requestedTheme === "light" || requestedTheme === "dark") {
+      window.localStorage.setItem("sm-studios-theme", requestedTheme);
+    }
+  });
+
+  test.setTimeout(240000);
+  for (const theme of ["dark", "light"]) {
+    for (const viewport of viewports) {
+      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      for (const route of routes) {
+        await page.goto(`${route.path}?__auditTheme=${theme}`);
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        await expect(page.locator("header[data-public-header]")).toBeVisible();
+        await expect(page.locator("main[data-public-main]")).toBeVisible();
+        await expect(page.locator(route.selector)).toBeVisible();
+
+        const metrics = await page.evaluate(() => ({
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth
+        }));
+        expect(
+          metrics.documentWidth,
+          `Horizontal overflow on ${route.path} at ${viewport.width}px in ${theme} theme`
+        ).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+
+        if (
+          [360, 768, 1280].includes(viewport.width) &&
+          ["/", "/contact"].includes(route.path)
+        ) {
+          const screenshot = await page.screenshot({ animations: "disabled" });
+          await testInfo.attach(`storefront-${route.name}-${theme}-${viewport.label}`, {
+            body: screenshot,
+            contentType: "image/png"
+          });
+        }
+      }
+    }
+  }
+});
+
+test("admin authentication and account redirects remain outside the public glass layer", async ({ page }) => {
+  for (const route of ["/admin/login", "/admin/register"]) {
+    const response = await page.goto(route);
+    expect(response?.status(), `Unexpected response for ${route}`).toBeLessThan(400);
+    await expect(page.locator("main")).toBeVisible();
+    await expect(page.locator("header[data-public-header]")).toHaveCount(0);
+    await expect(page.locator("main[data-public-main]")).toHaveCount(0);
+    await expect(page.locator("input").first()).toBeVisible();
+  }
+
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/login$/);
+
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator(".hero")).toBeVisible();
 });
