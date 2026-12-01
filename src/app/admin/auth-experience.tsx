@@ -1,15 +1,19 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Eye, EyeOff, LockKeyhole, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Eye, EyeOff, LockKeyhole, ShieldCheck, Layers, Sun, Moon } from "lucide-react";
+import Link from "next/link";
+import { useTheme } from "@/components/theme-provider";
 import styles from "./admin-auth-experience.module.css";
 
 type Props = { initialView?: "signin" | "signup" };
 
 export function AdminAuthExperience({ initialView = "signin" }: Props) {
   const router = useRouter();
+  const {theme, toggleTheme} = useTheme();
+  const submitting = useRef(false);
   const reduceMotion = useReducedMotion();
   const [view, setView] = useState<"signin" | "signup">(initialView);
   const [username, setUsername] = useState("");
@@ -30,13 +34,14 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (submitting.current) return;
     setError(""); setMessage("");
     if (view === "signup") {
       if (password.length < 12) { setError("Use at least 12 characters for your password."); return; }
       if (password !== confirm) { setError("The passwords do not match."); return; }
       if (!accepted) { setError("Please agree to the terms before submitting your request."); return; }
     }
+    submitting.current = true;
     setBusy(true);
     try {
       const response = await fetch(view === "signin" ? "/api/admin/auth/login" : "/api/admin/auth/register", {
@@ -50,29 +55,30 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
       setPassword(""); setConfirm(""); setAccepted(false);
     } catch {
       setError("The admin service could not be reached. Please try again.");
-    } finally { setBusy(false); }
+    } finally { submitting.current = false; setBusy(false); }
   }
 
   return (
     <div className={styles.page}>
       <m.section className={styles.card} initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : .45 }}>
         <aside className={styles.rail}>
-          <div className={styles.brand}><span className={styles.brandMark}>SM</span><span>THE SM STUDIOS</span></div>
+          <div className={styles.brand}><span className={styles.brandMark}><Layers size={22} aria-hidden="true" /></span><span>THE SM STUDIOS <small>STUDIO OS</small></span></div>
           <div className={styles.hero}>
-            <div className={styles.orbit} aria-hidden="true"><span /><span /><span /></div>
+            <div className={styles.architecture} aria-hidden="true"><span /><span /><span /><div /></div>
             <div className={styles.heroIcon}><ShieldCheck size={29} /></div>
             <span className={styles.kicker}>PRIVATE STUDIO ACCESS</span>
             <AnimatePresence mode="wait">
               <m.div key={view} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -10 }} transition={{ duration: reduceMotion ? 0 : .28 }} className={styles.heroCopy}>
-                <h2>{view === "signin" ? <>Welcome<br /><em>back.</em></> : <>Your place<br />in the <em>studio.</em></>}</h2>
-                <p>{view === "signin" ? "A considered space for the people behind the work." : "Request secure access to the THE SM STUDIOS administration workspace."}</p>
+                <h2>{view === "signin" ? <>Welcome back<br />to the <em>Studio.</em></> : <>Your place<br />in the <em>Studio.</em></>}</h2>
+                <p>{view === "signin" ? "Access your private workspace and continue your creative journey." : "Request secure access to THE SM STUDIOS administration workspace."}</p>
               </m.div>
             </AnimatePresence>
           </div>
-          <div className={styles.railFoot}><Sparkles size={14} /> ART THAT SPEAKS · DESIGN THAT CONNECTS</div>
+          <div className={styles.railFoot}><LockKeyhole size={14} aria-hidden="true" /> PRIVATE WORKSPACE · AUTHORIZED ACCESS</div>
         </aside>
 
         <section className={styles.formPanel}>
+          <div className={styles.utility}><Link href="/"> <ArrowUpRight size={15} aria-hidden="true" /> Public website</Link><button type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={toggleTheme}>{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button></div>
           <div className={styles.tabs} role="group" aria-label="Account access">
             <button type="button" aria-pressed={view === "signin"} disabled={busy} className={view === "signin" ? styles.activeTab : ""} onClick={() => switchView("signin")}>Sign In</button>
             <button type="button" aria-pressed={view === "signup"} disabled={busy} className={view === "signup" ? styles.activeTab : ""} onClick={() => switchView("signup")}>Request Access</button>
@@ -80,7 +86,7 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
           <AnimatePresence mode="wait" initial={false}>
             <m.div key={view} className={styles.formContent} initial={reduceMotion ? false : { opacity: 0, x: view === "signin" ? -14 : 14 }} animate={{ opacity: 1, x: 0 }} exit={reduceMotion ? undefined : { opacity: 0, x: view === "signin" ? 14 : -14 }} transition={{ duration: reduceMotion ? 0 : .25 }}>
               <span className={styles.eyebrow}>{view === "signin" ? "YOUR WORKSPACE" : "ADMINISTRATOR APPLICATION"}</span>
-              <h1>{view === "signin" ? "Sign in" : "Create access request"}</h1>
+              <h1>{view === "signin" ? <>Sign <em>in.</em></> : <>Request <em>access.</em></>}</h1>
               <p className={styles.intro}>{view === "signin" ? "Enter your credentials to continue to the studio dashboard." : "New administrator accounts require approval from the studio Owner."}</p>
               <form onSubmit={submit} aria-busy={busy}>
                 {view === "signup" && <>
@@ -90,7 +96,7 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
                   <input id="auth-email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" />
                 </>}
                 <label htmlFor="auth-username">USERNAME</label>
-                <input id="auth-username" autoComplete="username" maxLength={200} minLength={view === "signup" ? 3 : undefined} pattern={view === "signup" ? "[A-Za-z0-9._-]+" : undefined} required value={username} onChange={e => setUsername(e.target.value)} placeholder="Enter your username" />
+                <input id="auth-username" autoComplete="username" maxLength={view === "signup" ? 40 : 200} minLength={view === "signup" ? 3 : undefined} pattern={view === "signup" ? "[A-Za-z0-9._-]+" : undefined} required value={username} onChange={e => setUsername(e.target.value)} placeholder="Enter your username" />
                 <label htmlFor="auth-password">PASSWORD</label>
                 <div className={styles.passwordField}>
                   <input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={view === "signin" ? "current-password" : "new-password"} minLength={view === "signup" ? 12 : undefined} maxLength={1024} required value={password} onChange={e => setPassword(e.target.value)} placeholder={view === "signin" ? "Enter your password" : "At least 12 characters"} />

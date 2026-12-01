@@ -168,6 +168,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener("keydown", handleQuickSearch);
   }, [menuOpen]);
 
+  if (isAdminRoute) return <main className="studio-os-root">{children}</main>;
+
   return (
     <>
       <div className="announcement" data-public-announcement={!isAdminRoute ? "true" : undefined}>
