@@ -1,8 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { request as httpRequest } from "node:http";
 
-function samplePngBrightness(png) {
-  leer) {
+async function centerChapter(page, chapter) {
   await chapter.evaluate((element) => {
     document.documentElement.style.scrollBehavior = "auto";
     const rect = element.getBoundingClientRect();
