@@ -79,10 +79,19 @@ test("isolated Owner and Administrator approval, session and catalog workflows",
     await expect(page.getByRole("searchbox",{name:"Search artwork"})).toHaveValue("Fixture");
     await page.getByRole("navigation",{name:"Admin sections"}).getByRole("button",{name:"Overview",exact:true}).click();
     await expect(page.getByRole("heading",{name:"Studio Owner."})).toBeVisible();
+    // Capture desktop and representative mobile evidence independently of the strict width sweep.
+    for(const [width,height] of [[1440,900],[390,844],[768,1024],[320,568]]){
+      await page.setViewportSize({width,height});
+      for(const wanted of ["dark","light"]){await theme(page,wanted);await picture(page,testInfo,"owner-overview-fixture-"+wanted+"-"+width);}
+    }
     for(const [width,height] of sizes){
       await page.setViewportSize({width,height});
-      await bounds(page,".admin-main");
-      if([320,390,768,1440].includes(width))for(const wanted of ["dark","light"]){await theme(page,wanted);await picture(page,testInfo,"owner-overview-fixture-"+wanted+"-"+width);}
+      try { await bounds(page,".admin-main"); }
+      catch(error) {
+        const overflow = await page.evaluate(()=>Array.from(document.querySelectorAll("main *")).map(el=>({tag:el.tagName,className:typeof el.className==="string"?el.className:"",right:el.getBoundingClientRect().right,left:el.getBoundingClientRect().left,width:el.getBoundingClientRect().width})).filter(r=>r.right>document.documentElement.clientWidth+1||r.left< -1).slice(0,50));
+        await testInfo.attach("overflow-"+width,{body:JSON.stringify(overflow,null,2),contentType:"application/json"});
+        throw error;
+      }
     }
     await page.setViewportSize({width:390,height:844});
     await page.getByRole("button",{name:"Toggle workspace navigation"}).click();
