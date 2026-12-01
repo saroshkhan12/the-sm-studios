@@ -40,6 +40,8 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const reduceMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoplayPaused, setAutoplayPaused] = useState(false);
+  const [pointerInside, setPointerInside] = useState(false);
+  const shouldPauseAutoplay = autoplayPaused || pointerInside;
   const availableSlides = slides.length ? slides : [fallbackSlide];
   const slideCount = availableSlides.length;
   const slide = availableSlides[activeIndex] ?? availableSlides[0];
@@ -49,14 +51,14 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   };
 
   useEffect(() => {
-    if (reduceMotion !== false || autoplayPaused || slideCount < 2) return;
+    if (reduceMotion !== false || shouldPauseAutoplay || slideCount < 2) return;
 
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % slideCount);
     }, 7500);
 
     return () => window.clearInterval(timer);
-  }, [autoplayPaused, reduceMotion, slideCount]);
+  }, [shouldPauseAutoplay, reduceMotion, slideCount]);
 
   function showSlide(index: number) {
     setAutoplayPaused(true);
@@ -74,7 +76,9 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
       aria-roledescription="carousel"
       tabIndex={0}
       {...swipeHandlers}
-      onPointerEnter={() => setAutoplayPaused(true)}
+      data-autoplay-paused={shouldPauseAutoplay ? "true" : "false"}
+      onPointerEnter={() => setPointerInside(true)}
+      onPointerLeave={() => setPointerInside(false)}
       onFocusCapture={() => setAutoplayPaused(true)}
     >
       <AnimatePresence mode="wait" initial={false}>
