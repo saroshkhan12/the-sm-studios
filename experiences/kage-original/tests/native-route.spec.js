@@ -395,7 +395,9 @@ test("contact API rejects oversized chunked JSON bodies without Content-Length",
 
 
 test("canonical Kage renders live and advances through all five authored chapters", async ({ page }, testInfo) => {
-  test.setTimeout(180000);
+  // Software WebGL at desktop resolution is slower than the mobile profiles.
+  // Keep all nine camera assertions and capture all nine screenshots.
+  test.setTimeout(360000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/experience");
@@ -406,7 +408,13 @@ test("canonical Kage renders live and advances through all five authored chapter
   const canvas = frame.locator("#gl");
   await expect(canvas).toBeVisible();
   await expect(frame.locator("section[data-cam]")).toHaveCount(5);
-  for (const id of ["hero", "gate", "pathways", "lessons", "eternity", "lessons", "pathways", "gate", "hero"]) {
+  // Bring the outer frame into view once. Page screenshots avoid the element
+  // stability/auto-scroll action that timed out in the desktop CI capture.
+  await page.locator(".sm-kage-stage").evaluate(el => {
+    const top = window.scrollY + el.getBoundingClientRect().top - 100;
+    window.scrollTo({ top, behavior: "instant" });
+  });
+  for (const [step, id] of ["hero", "gate", "pathways", "lessons", "eternity", "lessons", "pathways", "gate", "hero"].entries()) {
     const section = frame.locator("#" + id);
     const index = Number(await section.getAttribute("data-cam"));
     await canvas.evaluate((el, target) => window.scrollTo({ top: window.__kage.anchors()[target], behavior: "instant" }), index);
@@ -416,7 +424,19 @@ test("canonical Kage renders live and advances through all five authored chapter
         Math.abs(k.RIG.prog - target) < .12 &&
         Math.abs(k.RIG.smooth - target) < .15 && k.renderer.info.render.calls > 0;
     }, index), { timeout: 30000 }).toBe(true);
-    await testInfo.attach("kage-" + id, { body: await canvas.screenshot(), contentType: "image/png" });
+    const bounds = await canvas.boundingBox();
+    expect(bounds, "Kage canvas must have visible bounds").not.toBeNull();
+    const viewport = page.viewportSize();
+    const x = Math.max(0, Math.ceil(bounds.x));
+    const y = Math.max(0, Math.ceil(bounds.y));
+    const width = Math.floor(Math.min(viewport.width, bounds.x + bounds.width)) - x;
+    const height = Math.floor(Math.min(viewport.height, bounds.y + bounds.height)) - y;
+    expect(width).toBeGreaterThan(0);
+    expect(height).toBeGreaterThan(0);
+    await testInfo.attach(`kage-${step}-${id}`, {
+      body: await page.screenshot({ clip: { x, y, width, height }, timeout: 60000 }),
+      contentType: "image/png",
+    });
   }
   const originalTheme = await page.locator("html").getAttribute("data-theme");
   await page.locator(".theme-toggle").click();
