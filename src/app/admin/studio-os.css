@@ -35,7 +35,7 @@ html[data-theme=light] .studio-os{--os-bg:#f2ede5;--os-panel:#fffaf3;--os-raised
 /* Reference-led workspace composition: restrained bronze reflections, compact operational hierarchy. */
 .studio-os{--os-bg:#0d0d0f;--os-panel:#1d1b19;--os-raised:#29241e;--os-edge:#c7a16b42;--os-input:#161513;grid-template-columns:224px minmax(0,1fr);gap:22px;padding:12px;background:radial-gradient(ellipse at 0% 100%,#68462c30,transparent 42%),var(--os-bg)}
 .studio-os .admin-side{top:12px;min-height:calc(100svh - 24px);max-height:calc(100svh - 24px);padding:18px 12px 12px;gap:12px;isolation:isolate;overflow:auto;background:radial-gradient(ellipse at 95% 95%,#bc875934,transparent 35%),linear-gradient(165deg,#24201b,#101112 60%);border-radius:14px;border-color:#c6a47740;box-shadow:inset 0 1px 0 #ffffff18,0 8px 24px #0005}
-.studio-os .admin-side::before{content:"";position:absolute;pointer-events:none;z-index:-1;inset:auto -48px 0 auto;width:145px;height:205px;border-radius:90% 0 0 0;border:1px solid #c6a47735;box-shadow:inset 8px 0 28px #c6a47718;background:linear-gradient(135deg,transparent 65%,#c6a47712)}
+.studio-os .admin-side::before{content:"";position:absolute;pointer-events:none;z-index:-1;inset:auto 0 0 auto;width:min(145px,100%);height:205px;border-radius:90% 0 0 0;border:1px solid #c6a47735;box-shadow:inset 8px 0 28px #c6a47718;background:linear-gradient(135deg,transparent 65%,#c6a47712)}
 .studio-os .admin-side-brand{grid-template-columns:36px minmax(0,1fr) 32px;gap:2px 8px;padding:4px 3px 14px;min-height:0}
 .studio-os .admin-side-brand strong{font-family:inherit;font-size:10px;font-weight:600;grid-column:2;grid-row:1;align-self:end;line-height:1.3}
 .studio-os .admin-side-brand>span{grid-column:2;grid-row:2;align-self:start;font-size:9px}
@@ -69,18 +69,18 @@ html[data-theme=light] .studio-os{--os-bg:#f2ede5;--os-panel:#fffaf3;--os-raised
 .os-metric-icon{display:grid;place-items:center;flex-shrink:0;width:43px;height:43px;border-radius:10px;color:var(--os-gold);border:1px solid var(--os-edge);background:radial-gradient(ellipse at 0% 100%,#c6a4773b,transparent 85%),var(--os-raised);box-shadow:inset 0 1px 0 #fff2,0 0 14px #c6a47712}
 .os-metric>div{min-width:0;display:grid;gap:5px}.os-metric strong{font-size:clamp(17px,1.7vw,26px);font-weight:600;line-height:1.1;color:var(--os-ink);overflow-wrap:anywhere}.os-metric>div>span{font-size:12px;line-height:1.35;color:var(--os-muted)}
 .studio-os .os-overview-panels{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;margin:0}
-.studio-os .os-overview-panels>.admin-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:16px;background:radial-gradient(ellipse at 100% 100%,#bf8b4326,transparent 65%),linear-gradient(145deg,#ffffff0a,transparent 65%),var(--os-panel);box-shadow:inset 0 1px 0 #fff2,inset 0 -1px 0 #c6a47728,0 7px 20px #0002}
+.studio-os .os-overview-panels>.os-overview-panel{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;align-items:start;gap:14px;padding:18px;border:1px solid var(--os-edge);border-radius:14px;background:var(--os-panel);color:var(--os-ink);box-shadow:inset 0 1px 0 #fff1,0 7px 20px #0002}
 .studio-os .os-activity{grid-column:1;grid-row:1}.studio-os .os-actions{grid-column:2;grid-row:1}
 .studio-os .os-panel-title h2{font:600 15px/1.4 system-ui,sans-serif!important;letter-spacing:0;margin:0!important;color:var(--os-ink)}
 .studio-os .os-panel-title button{min-height:32px;font-size:12px}
-.studio-os .os-action-grid{gap:9px;flex:1}
+.studio-os .os-action-grid{gap:9px;min-width:0}
 .studio-os .os-action-grid>*{min-height:78px;display:grid;grid-template-columns:30px minmax(0,1fr) 12px;align-items:center;gap:8px;padding:10px;background:linear-gradient(135deg,#c6a47720,transparent 60%),var(--os-raised);box-shadow:inset 0 1px 0 #fff2}
 .studio-os .os-action-grid>*>svg:first-child{width:23px;height:23px}.studio-os .os-action-grid>*>svg:last-child{width:12px;height:12px}
 .os-action-grid strong{display:block;font-size:12px;line-height:1.35;font-weight:600}.os-action-grid small{display:block;margin-top:3px;font-size:10px;line-height:1.4}
 .os-activity-overview{display:grid;gap:7px;min-width:0}
 .studio-os .os-chart-subtitle{font-size:11px;margin:0}
 .os-chart-summary{display:flex;align-items:baseline;gap:8px}.os-chart-summary strong{font-size:22px;color:var(--os-ink);font-weight:600}.os-chart-summary span{font-size:11px;color:var(--os-muted)}
-.os-activity-chart{height:102px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:4px 0 0}
+.os-activity-chart{height:132px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:4px 0 0}
 .os-chart-column{display:grid;grid-template-rows:minmax(0,1fr) 17px;gap:5px;min-width:0;text-align:center;font-size:10px;color:var(--os-muted)}
 .os-chart-track{position:relative;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--os-edge);background:repeating-linear-gradient(to top,transparent 0 23px,var(--os-edge) 24px 25px)}
 .os-chart-track>span{width:52%;min-width:6px;max-width:32px;border-radius:4px 4px 0 0;background:linear-gradient(to top,#9c795033,#e7c48b);box-shadow:0 0 12px #c6a47733}
@@ -108,13 +108,13 @@ html[data-theme=light] .studio-os .admin-side-user{background:#faf5eb}
 html[data-theme=light] .studio-os .os-chart-track>span{background:linear-gradient(to top,#c6a47755,#8b6637)}
 @media(max-width:1200px){.os-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-os .os-recent .os-art-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.studio-os,.studio-os.is-sidebar-collapsed{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}.studio-os .admin-side{position:static;min-height:0;max-height:none}.studio-os .admin-main{padding:8px 2px 20px}.studio-os .os-collapse{display:none!important}.studio-os .admin-side-brand{grid-template-columns:36px 1fr}.studio-os .admin-main-topline{grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px}.os-workspace-search{grid-column:1/-1;grid-row:2}.os-toolbar-actions{grid-column:2;grid-row:1}.studio-os .os-recent .os-art-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.studio-os.is-sidebar-collapsed .os-nav-label{display:block}.studio-os.is-sidebar-collapsed .admin-logout-button{font-size:12px}.studio-os .admin-side-nav button{min-height:44px}}
-@media(max-width:600px){.studio-os .os-overview{gap:14px}.studio-os .os-welcome h1{font-size:36px}.os-metric-grid{gap:8px}.os-metric{min-height:82px;padding:10px 8px;gap:8px}.os-metric-icon{width:33px;height:33px}.os-metric-icon svg{width:19px;height:19px}.os-metric strong{font-size:19px}.os-metric>div>span{font-size:11px}.studio-os .os-overview-panels{grid-template-columns:1fr;gap:12px}.studio-os .os-actions{grid-column:1;grid-row:1}.studio-os .os-activity{grid-column:1;grid-row:2}.studio-os .os-overview-panels>.admin-card{padding:12px}.studio-os .os-action-grid>*{grid-template-columns:24px minmax(0,1fr);gap:7px;min-height:74px;padding:9px}.studio-os .os-action-grid>*>svg:last-child{display:none}.studio-os .os-recent .os-art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.studio-os .os-panel-title button{min-height:44px}.os-sync-note{font-size:11px}}
+@media(max-width:600px){.studio-os .os-overview{gap:14px}.studio-os .os-welcome h1{font-size:36px}.os-metric-grid{gap:8px}.os-metric{min-height:82px;padding:10px 8px;gap:8px}.os-metric-icon{width:33px;height:33px}.os-metric-icon svg{width:19px;height:19px}.os-metric strong{font-size:19px}.os-metric>div>span{font-size:11px}.studio-os .os-overview-panels{grid-template-columns:1fr;gap:12px}.studio-os .os-actions{grid-column:1;grid-row:1}.studio-os .os-activity{grid-column:1;grid-row:2}.studio-os .os-overview-panels>.os-overview-panel{padding:12px}.studio-os .os-action-grid>*{grid-template-columns:24px minmax(0,1fr);gap:7px;min-height:74px;padding:9px}.studio-os .os-action-grid>*>svg:last-child{display:none}.studio-os .os-recent .os-art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.studio-os .os-panel-title button{min-height:44px}.os-sync-note{font-size:11px}}
 @media(max-width:360px){.os-metric{align-items:flex-start;flex-direction:column;gap:6px}.studio-os .os-action-grid>*{grid-template-columns:1fr}.studio-os .os-action-grid small{font-size:10px}.studio-os .os-welcome h1{font-size:32px}}
 
 /* Studio OS: constrain grid children instead of hiding overflow. */
-.studio-os .admin-main,.studio-os .admin-overview-view,.studio-os .os-overview-panels,.studio-os .os-overview-panels>.admin-card,.studio-os .os-action-grid,.studio-os .os-activity-overview,.studio-os .os-chart-column,.studio-os .os-chart-track{min-width:0;max-width:100%}
+.studio-os .admin-main,.studio-os .admin-overview-view,.studio-os .os-overview-panels,.studio-os .os-overview-panels>.os-overview-panel,.studio-os .os-action-grid,.studio-os .os-activity-overview,.studio-os .os-chart-column,.studio-os .os-chart-track{min-width:0;max-width:100%}
 .studio-os .os-overview-panels{display:grid;align-items:stretch}
-.studio-os .os-overview-panels>.admin-card{width:100%;height:auto;min-height:0;box-sizing:border-box;position:relative;overflow-wrap:anywhere}
+.studio-os .os-overview-panels>.os-overview-panel{width:100%;height:auto;min-height:0;box-sizing:border-box;position:relative;overflow-wrap:anywhere}
 .studio-os .os-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
 .studio-os .os-action-grid>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .studio-os .os-activity-chart{width:100%;min-width:0}
@@ -124,3 +124,24 @@ html[data-theme=light] .studio-os .os-chart-track>span{background:linear-gradien
 .studio-os .os-workspace-search{min-width:0;width:100%}
 @media(max-width:700px){.studio-os .os-overview-panels{grid-template-columns:minmax(0,1fr)}.studio-os .os-actions{grid-column:1;grid-row:1}.studio-os .os-activity{grid-column:1;grid-row:2}.studio-os .os-action-grid>*{grid-template-columns:24px minmax(0,1fr)}}
 @media(max-width:360px){.studio-os .os-action-grid>*{grid-template-columns:minmax(0,1fr)}.studio-os .os-toolbar-actions{gap:4px}}
+
+/* Overview panels own their layout; legacy .admin-card flex wrapping is not used here. */
+.studio-os.admin-shell{position:relative;box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+.studio-os .admin-main,.studio-os .admin-section-content,.studio-os .admin-overview-view,.studio-os .admin-side,.studio-os .admin-side-nav,.studio-os .admin-side-bottom{box-sizing:border-box;min-width:0;max-width:100%}
+.studio-os .admin-side-user>span:last-child{flex:1;min-width:0}
+.studio-os .admin-side-user strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-os .os-overview{grid-template-columns:minmax(0,1fr)}
+.studio-os .os-overview-panel>*{min-width:0;max-width:100%;box-sizing:border-box}
+.studio-os .os-action-grid{align-content:start;align-items:stretch}
+.studio-os .os-action-grid>*{min-height:86px;white-space:normal;text-align:left;justify-content:initial}
+.studio-os .os-action-grid>*>span{min-width:0;overflow-wrap:anywhere}
+.studio-os .os-chart-track{min-height:0;padding-top:18px}
+.studio-os .os-chart-track>small{top:0;right:0;left:0;text-align:center}
+.studio-os .os-latest-event>div{min-width:0}
+.studio-os .os-recent .os-art-tile{min-width:0;max-width:100%}
+.studio-os .os-recent .os-art-tile h3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:4.05em}
+.studio-os .os-workspace-search input[type=search]{flex:1 1 0;min-width:0;width:0;border:0;box-shadow:none}
+.studio-os .os-workspace-search>svg,.studio-os .os-workspace-search>button{flex:none}
+@media(max-width:1100px) and (min-width:901px){.studio-os .os-overview-panels{grid-template-columns:minmax(0,1fr)}.studio-os .os-actions{grid-column:1;grid-row:1}.studio-os .os-activity{grid-column:1;grid-row:2}}
+@media(max-width:700px){.studio-os .os-overview-panels>.os-overview-panel{padding:14px;gap:10px}.studio-os .os-action-grid>*{min-height:72px}.studio-os .os-activity-chart{height:112px}.studio-os .os-toolbar-actions{flex-wrap:nowrap}}
+@media(max-width:360px){.studio-os .os-action-grid{grid-template-columns:minmax(0,1fr)}.studio-os .os-action-grid>*{grid-template-columns:24px minmax(0,1fr);min-height:60px}}

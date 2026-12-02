@@ -56,7 +56,7 @@ type SyncMetrics = {
   totalProducts: number;
   activeListings: number;
   successfulProducts: number | null;
-  failedImageDownloads: number;
+  failedImageDownloads: number | null;
   status: "success" | "partial" | null;
   syncedAt: string | null;
 };
@@ -65,7 +65,7 @@ const emptyMetrics: SyncMetrics = {
   totalProducts: 0,
   activeListings: 0,
   successfulProducts: null,
-  failedImageDownloads: 0,
+  failedImageDownloads: null,
   status: null,
   syncedAt: null,
 };
@@ -134,7 +134,7 @@ export default function Admin() {
         status?.activeListings ??
         products.filter((product: { available?: boolean }) => product.available).length,
       successfulProducts: status?.successfulProducts ?? null,
-      failedImageDownloads: status?.failedImageDownloads ?? 0,
+      failedImageDownloads: status?.failedImageDownloads ?? null,
       status: status?.status ?? null,
       syncedAt: status?.syncedAt ?? null,
     });
@@ -260,6 +260,18 @@ export default function Admin() {
     }
   }
 
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setNavOpen(false);
+        document.querySelector<HTMLButtonElement>(".os-mobile-toolbar button")?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [navOpen]);
+
   const currentLabel =
     navigation.find((item) => item.id === activeSection)?.label || "Overview";
   const statusLabel =
@@ -323,6 +335,7 @@ export default function Admin() {
           )}
           <MotionButton
             className="admin-logout-button"
+            aria-label="SIGN OUT"
             type="button"
             onClick={signOut}
             disabled={loggingOut}
@@ -342,7 +355,7 @@ export default function Admin() {
         variants={fadeUp}
       >
         <div className="admin-main-topline">
-          <div className="os-breadcrumb"><span className="eyebrow">STUDIO OS</span><span className="admin-current-section">{currentLabel}</span></div><form className="os-workspace-search" role="search" onSubmit={event => { event.preventDefault(); setCatalogQuery(workspaceQuery.trim()); setActiveSection("artwork"); }}><Search size={16} aria-hidden="true" /><input type="search" aria-label="Search studio catalog" placeholder="Search artwork or listings…" value={workspaceQuery} onChange={event => setWorkspaceQuery(event.target.value)} /><button type="submit" aria-label="Search catalog"><ArrowUpRight size={16} aria-hidden="true" /></button></form><div className="os-toolbar-actions"><Link href="/" aria-label="View public website"><ArrowUpRight size={17} aria-hidden="true" /><span>View site</span></Link><button type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => toggleTheme()}>{theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}</button><button type="button" aria-label="Open profile" onClick={() => setActiveSection("profile")}>{profile?.avatarUrl ? <Image src={profile.avatarUrl} alt="" width={36} height={36} unoptimized /> : <span className="os-account-initials">{(profile?.fullName || profile?.username || "SM").split(/[\s-]+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button></div>
+          <div className="os-breadcrumb"><span className="eyebrow">STUDIO OS</span><span className="admin-current-section">{currentLabel}</span></div><form className="os-workspace-search" role="search" onSubmit={event => { event.preventDefault(); setCatalogQuery(workspaceQuery.trim()); setActiveSection("artwork"); setNavOpen(false); }}><Search size={16} aria-hidden="true" /><input type="search" aria-label="Search studio catalog" placeholder="Search artwork or listings…" value={workspaceQuery} onChange={event => setWorkspaceQuery(event.target.value)} /><button type="submit" aria-label="Search catalog"><ArrowUpRight size={16} aria-hidden="true" /></button></form><div className="os-toolbar-actions"><Link href="/" aria-label="View public website"><ArrowUpRight size={17} aria-hidden="true" /><span>View site</span></Link><button type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => toggleTheme()}>{theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}</button><button type="button" aria-label="Open profile" onClick={() => setActiveSection("profile")}>{profile?.avatarUrl ? <Image src={profile.avatarUrl} alt="" width={36} height={36} unoptimized /> : <span className="os-account-initials">{(profile?.fullName || profile?.username || "SM").split(/[\s-]+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button></div>
         </div>
 
         {profileLoading ? (
@@ -540,11 +553,11 @@ function OverviewSection({
       <WorkspaceMetric icon={Layers} label="Artwork" value={catalog === null ? "—" : metrics.totalProducts} />
       <WorkspaceMetric icon={Tag} label="Active listings" value={catalog === null ? "—" : metrics.activeListings} />
       <WorkspaceMetric icon={RefreshCw} label="Etsy synchronization" value={metrics.status === "success" ? "Synced" : metrics.status === "partial" ? "Partial" : "Not synced"} />
-      <WorkspaceMetric icon={FileImage} label="Image failures" value={catalog === null || !metrics.syncedAt ? "—" : metrics.failedImageDownloads} />
+      <WorkspaceMetric icon={FileImage} label="Image failures" value={catalog === null || !metrics.syncedAt ? "—" : metrics.failedImageDownloads ?? "—"} />
     </div>
     <div className="os-overview-panels">
-      <section className="admin-card glass-surface os-actions">
-        <div className="os-panel-title"><h2>Quick actions</h2></div>
+      <section className="os-overview-panel os-actions" aria-labelledby="os-actions-title">
+        <div className="os-panel-title"><h2 id="os-actions-title">Quick actions</h2></div>
         <div className="os-action-grid">
           <button type="button" onClick={onOpenArtwork}><FileImage size={22} aria-hidden="true"/><span><strong>Browse artwork</strong><small>View your catalog</small></span><ChevronRight size={15} aria-hidden="true"/></button>
           <button type="button" onClick={onOpenEtsy}><RefreshCw size={22} aria-hidden="true"/><span><strong>Etsy integration</strong><small>Manage synchronization</small></span><ChevronRight size={15} aria-hidden="true"/></button>
@@ -552,8 +565,8 @@ function OverviewSection({
           <Link href="/"><ArrowUpRight size={22} aria-hidden="true"/><span><strong>View store</strong><small>Open public website</small></span><ChevronRight size={15} aria-hidden="true"/></Link>
         </div>
       </section>
-      <section className="admin-card glass-surface os-activity">
-        <div className="os-panel-title"><h2>Studio activity</h2><button type="button" onClick={onOpenActivity}>View activity <ArrowUpRight size={14} aria-hidden="true"/></button></div>
+      <section className="os-overview-panel os-activity" aria-labelledby="os-activity-title">
+        <div className="os-panel-title"><h2 id="os-activity-title">Studio activity</h2><button type="button" onClick={onOpenActivity}>View activity <ArrowUpRight size={14} aria-hidden="true"/></button></div>
         {activityError ? <p role="alert">Activity could not be loaded.</p> : activity === null ? <p role="status" className="sm-motion-loading-row"><LoadingIndicator variant="dot-grid-wave" size="small" label="Loading activity" decorative /> Loading activity…</p> : <ActivityOverview activity={activity}/>}
       </section>
     </div>
@@ -630,7 +643,7 @@ function EtsySection({
         <StatsCard title="Etsy products" value={metrics.totalProducts} icon={ShoppingBag} gradient="from-[#C6A477] to-[#8B6B42]" />
         <StatsCard title="Active listings" value={metrics.activeListings} icon={Activity} gradient="from-[#762F3C] to-[#A44C5C]" />
         <StatsCard title="Products synchronized" value={metrics.successfulProducts ?? "—"} icon={PackageCheck} gradient="from-[#4F6654] to-[#8A9B79]" />
-        <StatsCard title="Failed image downloads" value={metrics.failedImageDownloads} icon={FileImage} gradient="from-[#762F3C] to-[#A44C5C]" />
+        <StatsCard title="Failed image downloads" value={metrics.failedImageDownloads ?? "—"} icon={FileImage} gradient="from-[#762F3C] to-[#A44C5C]" />
       </div>
 
       <m.section

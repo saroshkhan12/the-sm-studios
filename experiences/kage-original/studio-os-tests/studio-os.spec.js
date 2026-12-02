@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 import {randomBytes} from "node:crypto";
 const ownerName="studio-os-fixture-owner";
 const password=process.env.STUDIO_OS_QA_PASSWORD;
-const sizes=[[320,568],[360,640],[375,667],[390,844],[393,852],[414,896],[430,932],[844,390],[768,1024],[820,1180],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1080],[2560,1440],[3440,1440]];
+const sizes=[[440,956],[320,568],[360,640],[375,667],[390,844],[393,852],[414,896],[430,932],[844,390],[768,1024],[820,1180],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1080],[2560,1440],[3440,1440]];
 async function login(page,username,secret) {
   await page.goto("/admin/login");
   await page.getByLabel("USERNAME",{exact:true}).fill(username);
@@ -86,7 +86,20 @@ test("isolated Owner and Administrator approval, session and catalog workflows",
     }
     for(const [width,height] of sizes){
       await page.setViewportSize({width,height});
-      try { await bounds(page,".admin-main"); }
+      try {
+        await bounds(page,".admin-main");
+        for(const selector of [".os-actions",".os-activity",".os-action-grid",".os-activity-chart"]) await bounds(page,selector);
+        await expect.poll(()=>page.evaluate(()=>{
+          const panels=[...document.querySelectorAll(".os-overview-panel")];
+          return panels.every(panel=>{
+            const box=panel.getBoundingClientRect();
+            return [...panel.querySelectorAll(".os-action-grid > *, .os-activity-chart, .os-latest-event, .os-panel-title")].every(child=>{
+              const r=child.getBoundingClientRect();
+              return r.left>=box.left-1 && r.right<=box.right+1 && r.top>=box.top-1 && r.bottom<=box.bottom+1;
+            });
+          });
+        })).toBe(true);
+      }
       catch(error) {
         const overflow = await page.evaluate(()=>Array.from(document.querySelectorAll("main *")).map(el=>({tag:el.tagName,className:typeof el.className==="string"?el.className:"",right:el.getBoundingClientRect().right,left:el.getBoundingClientRect().left,width:el.getBoundingClientRect().width})).filter(r=>r.right>document.documentElement.clientWidth+1||r.left< -1).slice(0,50));
         await testInfo.attach("overflow-"+width,{body:JSON.stringify(overflow,null,2),contentType:"application/json"});
