@@ -67,7 +67,7 @@ function relevanceScore(product: EtsyProduct, needle: string) {
 }
 
 export default function ShopPage() {
-  return <Suspense fallback={<div className="page-shell studio-gallery-page"><p role="status">Opening the studio gallery…</p></div>}><ShopGallery /></Suspense>;
+  return <Suspense fallback={<div className="page-shell studio-gallery-page grand-exhibition"><p role="status">Opening the studio gallery…</p></div>}><ShopGallery /></Suspense>;
 }
 
 function ShopGallery() {
@@ -118,10 +118,7 @@ function ShopGallery() {
     if (!sheetOpen) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const media = window.matchMedia("(max-width: 700px)");
-    const closeOnWide = () => { if (!media.matches) filtersDialog.current?.close(); };
-    media.addEventListener("change", closeOnWide);
-    return () => { document.body.style.overflow = previous; media.removeEventListener("change", closeOnWide); };
+    return () => { document.body.style.overflow = previous; };
   }, [sheetOpen]);
   useEffect(() => {
     const selected = document.querySelector(".studio-gallery-page .studio-collection-selector button[aria-pressed=true]");
@@ -217,9 +214,9 @@ function ShopGallery() {
   return (
     <div className="page-shell studio-gallery-page">
       <div className="page-hero">
-        <span className="eyebrow">THE STUDIO GALLERY</span>
-        <h1>Discover your next <em>piece.</em></h1>
-        <p>Meaningful artwork, expressive designs and cultural stories. Explore the studio, one piece at a time.</p>
+        <div><span className="eyebrow">THE STUDIO GALLERY</span>
+        <h1>Discover your next <em>piece.</em></h1></div>
+        <div className="grand-intro-copy"><span className="eyebrow">ART · CULTURE · EXPRESSION</span><p>Meaningful artwork, expressive designs and cultural stories.</p></div>
       </div>
 
       <div className="shop-toolbar studio-gallery-toolbar">
@@ -243,28 +240,7 @@ function ShopGallery() {
           )}
         </div>
 
-        <button ref={filtersButton} type="button" className="studio-mobile-filter glass-control" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={openFilters}><SlidersHorizontal size={17} aria-hidden="true" /> Filters{(type !== "all" || sort !== "relevance") && <span aria-label="Active filters"> •</span>}</button>
-        <div className="filter-row glass-filter-group" aria-label="Filter by product type">
-          {(
-            [
-              ["all", "All types"],
-              ["physical", "Physical"],
-              ["apparel", "Clothing"],
-              ["digital", "Digital"],
-            ] as const
-          ).map(([value, label]) => (
-            <MotionButton
-              key={value}
-              type="button"
-              className={`glass-chip${type === value ? " filter-active" : ""}`}
-              aria-pressed={type === value}
-              onClick={() => update({ type: value })}
-            >
-              {label}
-            </MotionButton>
-          ))}
-        </div>
-
+        <button ref={filtersButton} type="button" className="studio-mobile-filter glass-control" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={openFilters}><SlidersHorizontal size={17} aria-hidden="true" /> {type === "all" ? "Filters" : type === "apparel" ? "Clothing" : type === "physical" ? "Physical" : "Digital"}</button>
         <label className="search-field shop-sort glass-control">
           <ArrowUpDown size={16} aria-hidden="true" />
           <span className="sr-only">Sort products by</span>
@@ -282,6 +258,17 @@ function ShopGallery() {
           </select>
         </label>
 
+      <div className="studio-discovery-summary">
+      {!loading && !error && products.length > 0 && (
+        <p className="results-count" role="status" aria-live="polite">
+          {filtered.length === products.length ? `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}` : `${filtered.length} of ${products.length} pieces`}
+        </p>
+      )}
+        <div className="studio-view-switch glass-filter-group" role="group" aria-label="Shop viewing mode">
+          <button type="button" aria-pressed={view === "gallery"} onClick={() => update({ view: "gallery" })}><Layers size={17} aria-hidden="true" /> Gallery</button>
+          <button type="button" aria-pressed={view === "grid"} onClick={() => update({ view: "grid" })}><LayoutGrid size={17} aria-hidden="true" /> Grid</button>
+        </div>
+      </div>
       </div>
       <dialog ref={filtersDialog} className="studio-filter-sheet" aria-labelledby="studio-filter-title" onClose={()=>{setSheetOpen(false);filtersButton.current?.focus({preventScroll:true});}} onClick={event=>{if(event.target===event.currentTarget)filtersDialog.current?.close();}}>
         <div className="studio-filter-content"><div className="studio-filter-heading"><h2 id="studio-filter-title">Refine your gallery</h2><button type="button" aria-label="Close filters" onClick={()=>filtersDialog.current?.close()}><X size={22} aria-hidden="true"/></button></div>
@@ -294,17 +281,7 @@ function ShopGallery() {
       {selectedCollection && <p className="studio-collection-note">{selectedCollection.subtitle}</p>}
       {mixedCurrencies && sort.startsWith("price-") && <p className="studio-collection-note">Prices sorted within each currency.</p>}
 
-      <div className="studio-discovery-summary">
-      {!loading && !error && products.length > 0 && (
-        <p className="results-count" role="status" aria-live="polite">
-          {filtered.length === products.length ? `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}` : `${filtered.length} of ${products.length} pieces`}
-        </p>
-      )}
-        <div className="studio-view-switch glass-filter-group" role="group" aria-label="Shop viewing mode">
-          <button type="button" aria-pressed={view === "gallery"} onClick={() => update({ view: "gallery" })}><Layers size={17} aria-hidden="true" /> Gallery</button>
-          <button type="button" aria-pressed={view === "grid"} onClick={() => update({ view: "grid" })}><LayoutGrid size={17} aria-hidden="true" /> Grid</button>
-        </div>
-      </div>
+
 
       {error ? (
         <ScrollReveal className="empty-catalog" role="alert">
@@ -355,7 +332,7 @@ function ShopGallery() {
           <a href="https://thesmstudios.etsy.com" target="_blank" rel="noreferrer" className="btn btn-dark">VISIT OUR ETSY SHOP </a>
         </ScrollReveal>
       )}
-      <div className="studio-gallery-end"><span className="eyebrow">ART · CULTURE · EXPRESSION</span><Link href="/about">Discover the studio <span aria-hidden="true">↗</span></Link><Link href="/contact">Artwork enquiries <span aria-hidden="true">↗</span></Link></div>
+      <div className="studio-gallery-end"><span className="eyebrow">ART · CULTURE · EXPRESSION</span><Link href="/experience">Discover the studio <span aria-hidden="true">↗</span></Link><Link href="/contact">Artwork enquiries <span aria-hidden="true">↗</span></Link></div>
     </div>
   );
 }
