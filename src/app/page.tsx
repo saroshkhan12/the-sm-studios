@@ -23,13 +23,6 @@ export default async function Home() {
     image: products.find(product => product.collection === item.slug && product.image)?.image,
   }));
 
-  const philosophyArtwork =
-    products.find(
-      (product) =>
-        product.image &&
-        (product.collection === "palestine-identity" || product.collection === "islamic-art"),
-    ) ?? products.find((product) => product.image);
-
   const heroSlides = [
     {
       id: "identity",
@@ -100,44 +93,7 @@ export default async function Home() {
         </div>
       </section>
 
-<section className="editorial-manifesto">
-        <div className="editorial-manifesto-inner">
-          <ScrollReveal className="manifesto-artwork" variant="slideInLeft">
-            {philosophyArtwork?.image ? (
-              <Image
-                src={philosophyArtwork.image}
-                alt={philosophyArtwork.title}
-                fill
-                sizes="(max-width: 700px) 100vw, 48vw"
-                className="manifesto-image"
-              />
-            ) : (
-              <div className="manifesto-artwork-fallback" aria-hidden="true">
-                <span>THE SM</span>
-                <strong>STUDIOS</strong>
-              </div>
-            )}
-            <span className="manifesto-artwork-label">ART · CULTURE · IDENTITY</span>
-            <span className="manifesto-artwork-index">EST. IN IDEAS / 001</span>
-          </ScrollReveal>
 
-          <ScrollReveal className="editorial-manifesto-copy" variant="slideInRight">
-            <span className="eyebrow light">OUR CREATIVE PHILOSOPHY</span>
-            <h2>Art, culture and<br /><em>meaningful expression.</em></h2>
-            <span className="manifesto-rule" aria-hidden="true"></span>
-            <p>
-              Every design begins with an idea. Every artwork carries a story.
-              At THE SM STUDIOS, creativity is more than decoration. It is a
-              way to express identity, preserve culture, communicate emotion,
-              and connect people through art.
-            </p>
-            
-            <Link href="/experience" className="manifesto-link">
-              DISCOVER THE EXPERIENCE <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </ScrollReveal>
-        </div>
-      </section>
 
 <section className="collections-section home-collections-section section-wrap" aria-labelledby="home-collections-title">
         <ScrollReveal className="home-collections-intro">
