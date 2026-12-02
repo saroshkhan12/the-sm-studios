@@ -269,10 +269,13 @@ export default function Admin() {
     if (!media.matches) { setNavOpen(false); return; }
     const sidebar = sidebarRef.current;
     const workspace = workspaceRef.current;
+    const header = navTrigger.current?.closest<HTMLElement>(".os-unified-header");
+    const previousHeaderInert = header?.inert ?? false;
     const previousOverflow = document.body.style.overflow;
     const previousInert = workspace?.inert ?? false;
     document.body.style.overflow = "hidden";
     if (workspace) workspace.inert = true;
+    if (header) header.inert = true;
     const focusFrame = requestAnimationFrame(() => sidebar?.querySelector<HTMLButtonElement>(".os-drawer-close")?.focus());
     const onResize = () => { if (!media.matches) setNavOpen(false); };
     const onKey = (event: KeyboardEvent) => {
@@ -291,6 +294,7 @@ export default function Admin() {
       cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previousOverflow;
       if (workspace) workspace.inert = previousInert;
+      if (header) header.inert = previousHeaderInert;
       media.removeEventListener("change", onResize);
       document.removeEventListener("keydown", onKey);
       if (media.matches) navTrigger.current?.focus({ preventScroll: true });
@@ -312,7 +316,11 @@ export default function Admin() {
         className={`admin-shell studio-os${profile?.preferences.compactDashboard ? " is-compact" : ""}${navOpen ? " is-nav-open" : ""}${collapsed ? " is-sidebar-collapsed" : ""}`}
         data-reduce-motion={profile?.preferences.reduceMotion ? "true" : undefined}
       >
-      <div className="os-mobile-toolbar"><div className="os-mobile-brand"><Layers size={20} aria-hidden="true" /><span><strong>STUDIO OS</strong><small>{currentLabel}</small></span></div><button ref={navTrigger} type="button" aria-label="Toggle workspace navigation" aria-expanded={navOpen} aria-controls="os-sidebar" onClick={() => setNavOpen(v => !v)}><Menu size={22} aria-hidden="true" /></button></div>
+      <header className="os-unified-header" aria-label="Studio workspace header">
+        <div className="os-unified-identity"><div className="os-mobile-brand"><Layers size={20} aria-hidden="true" /><span><strong>STUDIO OS</strong><small>{currentLabel}</small></span></div><div className="os-desktop-identity"><span className="eyebrow">STUDIO OS</span><span className="admin-current-section">{currentLabel}</span></div></div>
+        <div className="os-unified-controls"><div className="os-toolbar-actions"><Link href="/" aria-label="View public website"><ArrowUpRight size={17} aria-hidden="true" /><span>View site</span></Link><button type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => toggleTheme()}>{theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}</button><button type="button" aria-label="Open profile" onClick={() => setActiveSection("profile")}>{profile?.avatarUrl ? <Image src={profile.avatarUrl} alt="" width={36} height={36} unoptimized /> : <span className="os-account-initials">{(profile?.fullName || profile?.username || "SM").split(/[\s-]+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button></div><div className="os-mobile-menu"><button ref={navTrigger} type="button" aria-label="Toggle workspace navigation" aria-expanded={navOpen} aria-controls="os-sidebar" onClick={() => setNavOpen(v => !v)}><Menu size={22} aria-hidden="true" /></button></div></div>
+        <form className="os-workspace-search" role="search" onSubmit={event => { event.preventDefault(); setCatalogQuery(workspaceQuery.trim()); setActiveSection("artwork"); setNavOpen(false); }}><Search size={16} aria-hidden="true" /><input type="search" aria-label="Search studio catalog" placeholder="Search artwork or listings…" value={workspaceQuery} onChange={event => setWorkspaceQuery(event.target.value)} /><button type="submit" aria-label="Search catalog"><ArrowUpRight size={16} aria-hidden="true" /></button></form>
+      </header>
       {navOpen && <div className="os-drawer-backdrop" aria-hidden="true" onClick={() => setNavOpen(false)} />}
       <m.aside
         ref={sidebarRef}
@@ -386,9 +394,7 @@ export default function Admin() {
         animate="visible"
         variants={fadeUp}
       >
-        <div className="admin-main-topline">
-          <div className="os-breadcrumb"><span className="eyebrow">STUDIO OS</span><span className="admin-current-section">{currentLabel}</span></div><form className="os-workspace-search" role="search" onSubmit={event => { event.preventDefault(); setCatalogQuery(workspaceQuery.trim()); setActiveSection("artwork"); setNavOpen(false); }}><Search size={16} aria-hidden="true" /><input type="search" aria-label="Search studio catalog" placeholder="Search artwork or listings…" value={workspaceQuery} onChange={event => setWorkspaceQuery(event.target.value)} /><button type="submit" aria-label="Search catalog"><ArrowUpRight size={16} aria-hidden="true" /></button></form><div className="os-toolbar-actions"><Link href="/" aria-label="View public website"><ArrowUpRight size={17} aria-hidden="true" /><span>View site</span></Link><button type="button" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} onClick={() => toggleTheme()}>{theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}</button><button type="button" aria-label="Open profile" onClick={() => setActiveSection("profile")}>{profile?.avatarUrl ? <Image src={profile.avatarUrl} alt="" width={36} height={36} unoptimized /> : <span className="os-account-initials">{(profile?.fullName || profile?.username || "SM").split(/[\s-]+/).slice(0,2).map(part=>part[0]?.toUpperCase()).join("")}</span>}</button></div>
-        </div>
+        
 
         {profileLoading ? (
           <div className="admin-profile-loading sm-motion-loading-row" role="status"><LoadingIndicator variant="gradient-ring" label="Loading profile" decorative /> Loading your admin profile…</div>
