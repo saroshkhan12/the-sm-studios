@@ -212,11 +212,11 @@ function ShopGallery() {
   const selectedCollection = collections.find(item => item.slug === collection);
 
   return (
-    <div className="page-shell studio-gallery-page">
+    <div className="page-shell studio-gallery-page grand-exhibition">
       <div className="page-hero">
         <div><span className="eyebrow">THE STUDIO GALLERY</span>
         <h1>Discover your next <em>piece.</em></h1></div>
-        <div className="grand-intro-copy"><span className="eyebrow">ART · CULTURE · EXPRESSION</span><p>Meaningful artwork, expressive designs and cultural stories.</p></div>
+        <div className="grand-intro-copy"><p>Meaningful artwork, expressive designs and cultural stories.</p></div>
       </div>
 
       <div className="shop-toolbar studio-gallery-toolbar">
