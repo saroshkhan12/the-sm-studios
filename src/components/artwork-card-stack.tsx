@@ -95,7 +95,6 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
     <section className="artwork-stack-section studio-product-stack" aria-label="The Studio Gallery">
       <div className="artwork-stack-heading">
         <div><span className="eyebrow">A CLOSER LOOK</span><h2>{collection?.name ?? "The studio edit"}</h2></div>
-        <p>{collection?.subtitle ?? "Move through the studio, one piece at a time."}</p>
       </div>
       <div className="artwork-stack-stage" role="region" aria-roledescription="carousel" aria-label="Product gallery" tabIndex={0}
         onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); move(event.key === "ArrowRight" ? 1 : -1); } }}

@@ -209,14 +209,12 @@ function ShopGallery() {
   }).length;
   const selected = filtered.find(item => item.id === active) ?? filtered[0];
   const mixedCurrencies = new Set(filtered.map(item => item.currency)).size > 1;
-  const selectedCollection = collections.find(item => item.slug === collection);
 
   return (
     <div className="page-shell studio-gallery-page grand-exhibition">
       <div className="page-hero">
         <div><span className="eyebrow">THE STUDIO GALLERY</span>
         <h1>Discover your next <em>piece.</em></h1></div>
-        <div className="grand-intro-copy"><p>Meaningful artwork, expressive designs and cultural stories.</p></div>
       </div>
 
       <div className="shop-toolbar studio-gallery-toolbar">
@@ -260,7 +258,7 @@ function ShopGallery() {
 
       <div className="studio-discovery-summary">
       {!loading && !error && products.length > 0 && (
-        <p className="results-count" role="status" aria-live="polite">
+        <p className="sr-only" role="status" aria-live="polite">
           {filtered.length === products.length ? `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}` : `${filtered.length} of ${products.length} pieces`}
         </p>
       )}
@@ -278,7 +276,6 @@ function ShopGallery() {
           <div className="studio-sheet-actions"><button type="button" onClick={()=>setDraft({type:"all",sort:"relevance",collection:"all"})}>Clear filters</button><button type="button" onClick={()=>{update(draft);filtersDialog.current?.close();}}>Show {draftCount} {draftCount===1?"piece":"pieces"}</button></div>
         </div>
       </dialog>
-      {selectedCollection && <p className="studio-collection-note">{selectedCollection.subtitle}</p>}
       {mixedCurrencies && sort.startsWith("price-") && <p className="studio-collection-note">Prices sorted within each currency.</p>}
 
 
