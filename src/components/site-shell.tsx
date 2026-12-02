@@ -382,11 +382,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 })}
               </m.nav>
               <div className="navigation-overlay-side">
-              <div className="navigation-overlay-utilities" aria-label="Shopping shortcuts">
-                <button type="button" onClick={openSearch}><Search aria-hidden="true" />Search</button>
-                <Link href="/wishlist" onClick={() => setMenuOpen(false)}><Heart aria-hidden="true" />Saved ({favoritesCount})</Link>
-                <Link href="/cart" onClick={() => setMenuOpen(false)}><ShoppingBag aria-hidden="true" />Bag ({cartCount})</Link>
-                <Link href="/admin/login" onClick={() => setMenuOpen(false)} aria-label="Admin login" title="Admin login"><ShieldCheck aria-hidden="true" />Admin</Link>
+              <div className="navigation-overlay-admin">
+                <Link href="/admin/login" onClick={() => setMenuOpen(false)} className="studio-admin-access">
+                  <span className="studio-admin-emblem"><ShieldCheck aria-hidden="true" /></span>
+                  <span className="studio-admin-copy"><small>STUDIO ACCESS</small><strong>Admin Login</strong><span>Authorized personnel only</span></span>
+                  <ArrowUpRight className="studio-admin-arrow" aria-hidden="true" />
+                </Link>
               </div>
               <div className="navigation-overlay-aside">
                 <span className="eyebrow">ART · CULTURE · EXPRESSION</span>

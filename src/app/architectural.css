@@ -254,3 +254,16 @@ html[data-theme] .studio-invitation-editorial .studio-invitation-primary{backgro
 header.header.glass-header[data-public-header] .admin-login-icon{flex-shrink:0}
 @media(max-width:900px){header.header.glass-header[data-public-header] .admin-login-icon{display:none}}
 div.navigation-overlay[data-public-navigation] .navigation-overlay-utilities{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Mobile navigation: one dedicated studio access shortcut, no duplicated shopping utilities. */
+div.navigation-overlay[data-public-navigation] .navigation-overlay-admin{margin:14px 0 12px}
+div.navigation-overlay[data-public-navigation] .studio-admin-access{display:flex;align-items:center;gap:12px;min-height:76px;padding:13px 14px;border:1px solid var(--menu-line);border-radius:12px;background:linear-gradient(115deg,#c9aa7c12,transparent 80%),var(--menu-card);color:var(--menu-ink);text-decoration:none}
+div.navigation-overlay[data-public-navigation] .studio-admin-emblem{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--menu-line);border-radius:50%;color:var(--menu-accent);background:#c9aa7c0c}
+div.navigation-overlay[data-public-navigation] .studio-admin-emblem svg{width:21px;height:21px}
+div.navigation-overlay[data-public-navigation] .studio-admin-copy{display:grid;gap:3px;min-width:0;flex:1}
+div.navigation-overlay[data-public-navigation] .studio-admin-copy small{font-size:9px;letter-spacing:.14em;color:var(--menu-accent);font-weight:600}
+div.navigation-overlay[data-public-navigation] .studio-admin-copy strong{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-weight:500;line-height:1.05}
+div.navigation-overlay[data-public-navigation] .studio-admin-copy>span{font-size:11px;line-height:1.4;opacity:.85}
+div.navigation-overlay[data-public-navigation] .studio-admin-arrow{width:17px;height:17px;flex:none;color:var(--menu-accent)}
+div.navigation-overlay[data-public-navigation] .studio-admin-access:focus-visible{outline:2px solid var(--menu-accent);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){div.navigation-overlay[data-public-navigation] .studio-admin-access{transition:border-color .2s,background-color .2s}div.navigation-overlay[data-public-navigation] .studio-admin-access:hover{border-color:var(--menu-accent)}}
