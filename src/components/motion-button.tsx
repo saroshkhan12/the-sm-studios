@@ -3,6 +3,7 @@
 import {
   m,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   type HTMLMotionProps,
 } from "framer-motion";
@@ -17,7 +18,8 @@ function StaticMotionButton({
   disabled,
   ...props
 }: Omit<MotionButtonProps, "magnetic">) {
-  const interactive = !disabled;
+  const reduced = useReducedMotion();
+  const interactive = !disabled && !reduced;
 
   return (
     <m.button
@@ -38,7 +40,8 @@ function MagneticMotionButton({
   onPointerLeave,
   ...props
 }: Omit<MotionButtonProps, "magnetic">) {
-  const interactive = !disabled;
+  const reduced = useReducedMotion();
+  const interactive = !disabled && !reduced;
   const offsetX = useMotionValue(0);
   const offsetY = useMotionValue(0);
   const x = useSpring(offsetX, { stiffness: 260, damping: 20, mass: 0.25 });

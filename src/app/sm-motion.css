@@ -49,3 +49,11 @@ html[data-theme=light]{--sm-motion-gold:#805624;--sm-motion-track:#a58a6240;--sm
 .sm-motion-loading-row{display:flex;align-items:center;gap:10px;justify-content:center}
 @media(max-width:700px){.sm-gallery-loading{display:grid!important;grid-template-columns:1fr!important}.sm-gallery-loading .sm-shop-skeleton:not(:first-child){display:none}}
 @media(prefers-reduced-motion:reduce){.sm-motion *, .sm-motion *:after,.sm-skeleton:after{animation:none!important;transition:none!important}[data-sm-motion=pulse-rings] i:not(:first-child){display:none}}
+
+.sm-artwork-placeholder{position:absolute;inset:0;pointer-events:none}
+.sm-motion[data-sm-motion=text-shimmer] .sm-motion-art span{background:linear-gradient(100deg,currentColor 25%,var(--sm-motion-gold) 45%,#fff2d8 50%,var(--sm-motion-gold) 55%,currentColor 75%);background-size:250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:sm-text-sweep 2.4s linear infinite}
+@keyframes sm-text-sweep{to{background-position:-250% 0}}
+html[data-theme=light] .sm-motion[data-sm-motion=text-shimmer] .sm-motion-art span{background-image:linear-gradient(100deg,#805624 35%,#af8551 50%,#805624 65%)}
+.studio-filter-sheet[open]{animation:sm-sheet-enter .22s var(--sm-motion-ease)}
+@keyframes sm-sheet-enter{from{opacity:.5;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.studio-filter-sheet[open]{animation:none}.sm-motion[data-sm-motion=text-shimmer] .sm-motion-art span{background:none;color:var(--sm-motion-gold)}}
