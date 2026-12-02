@@ -1,4 +1,5 @@
 "use client";
+import { LoadingIndicator, Skeleton } from "@/components/sm-motion";
 
 import { ChangeEvent, useCallback, useEffect, useState } from "react";
 import {
@@ -345,7 +346,7 @@ export default function Admin() {
         </div>
 
         {profileLoading ? (
-          <div className="admin-profile-loading" role="status">Loading your admin profile…</div>
+          <div className="admin-profile-loading sm-motion-loading-row" role="status"><LoadingIndicator variant="gradient-ring" label="Loading profile" decorative /> Loading your admin profile…</div>
         ) : profileError ? (
           <p className="admin-form-message is-error" role="alert">{profileError}</p>
         ) : !profile ? (
@@ -553,7 +554,7 @@ function OverviewSection({
       </section>
       <section className="admin-card glass-surface os-activity">
         <div className="os-panel-title"><h2>Studio activity</h2><button type="button" onClick={onOpenActivity}>View activity <ArrowUpRight size={14} aria-hidden="true"/></button></div>
-        {activityError ? <p role="alert">Activity could not be loaded.</p> : activity === null ? <p role="status">Loading activity…</p> : <ActivityOverview activity={activity}/>}
+        {activityError ? <p role="alert">Activity could not be loaded.</p> : activity === null ? <p role="status" className="sm-motion-loading-row"><LoadingIndicator variant="dot-grid-wave" size="small" label="Loading activity" decorative /> Loading activity…</p> : <ActivityOverview activity={activity}/>}
       </section>
     </div>
     <section className="os-recent" aria-labelledby="os-catalog-title">
@@ -655,7 +656,7 @@ function EtsySection({
           </div>
         </div>
         <MotionButton className="btn btn-light" onClick={onSync} disabled={syncing}>
-          {syncing ? "SYNCHRONIZING…" : "SYNC ETSY LISTINGS"}
+          {syncing && <LoadingIndicator variant="infinity-trail" size="small" label="Synchronizing Etsy" decorative />}{syncing ? "SYNCHRONIZING…" : "SYNC ETSY LISTINGS"}
         </MotionButton>
         <a className="btn btn-outline-light" href="/api/etsy/products" target="_blank" rel="noreferrer">
           VIEW CATALOG JSON 

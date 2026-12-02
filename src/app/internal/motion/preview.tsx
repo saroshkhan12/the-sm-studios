@@ -1,0 +1,5 @@
+"use client";
+import {useState} from "react";
+import {LoadingIndicator,indeterminateVariants,determinateVariants} from "@/components/sm-motion";
+import {useTheme} from "@/components/theme-provider";
+export default function MotionPreview(){const [progress,setProgress]=useState(68);const {theme,toggleTheme}=useTheme();return <section className="sm-motion-preview"><h1>SM MOTION — The art of interaction</h1><p>Internal demonstration only. Progress is a manually controlled fixture.</p><button type="button" onClick={()=>toggleTheme()}>Switch to {theme==="dark"?"light":"dark"} mode</button><label>Demonstration progress: {progress}%<input type="range" min={0} max={100} value={progress} onChange={e=>setProgress(Number(e.target.value))}/></label><div className="sm-motion-preview-grid">{indeterminateVariants.map(variant=><div key={variant} className="sm-motion-preview-tile"><LoadingIndicator variant={variant} label={variant}/><span>{variant}</span></div>)}{determinateVariants.map(variant=><div key={variant} className="sm-motion-preview-tile"><LoadingIndicator variant={variant} progress={progress} label={variant}/><span>{variant}</span></div>)}</div></section>}

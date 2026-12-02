@@ -1,4 +1,5 @@
 "use client";
+import { LoadingIndicator, Skeleton } from "@/components/sm-motion";
 
 import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -109,7 +110,7 @@ export function AdminAuthExperience({ initialView = "signin" }: Props) {
                 </>}
                 {error && <p className={styles.error} role="alert">{error}</p>}
                 {message && <p className={styles.success} role="status">{message}</p>}
-                <button className={styles.submit} type="submit" disabled={busy}>{busy ? (view === "signin" ? "SIGNING IN…" : "SUBMITTING…") : (view === "signin" ? "SIGN IN" : "SUBMIT REQUEST")} <ArrowRight size={17} /></button>
+                <button className={styles.submit} type="submit" disabled={busy}>{busy ? (view === "signin" ? "SIGNING IN…" : "SUBMITTING…") : (view === "signin" ? "SIGN IN" : "SUBMIT REQUEST")} {busy ? <LoadingIndicator variant="spinner-arc" size="small" label="Submitting" decorative /> : <ArrowRight size={17} />}</button>
               </form>
               <div className={styles.footer}>
                 {view === "signin" ? <>Need an administrator account? <button type="button" disabled={busy} onClick={() => switchView("signup")}>Request access</button></> : <>Already approved? <button type="button" disabled={busy} onClick={() => switchView("signin")}>Sign in</button></>}

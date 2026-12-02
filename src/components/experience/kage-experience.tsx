@@ -1,4 +1,5 @@
 "use client";
+import { LoadingIndicator, Skeleton } from "@/components/sm-motion";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, useRef } from "react";
@@ -123,7 +124,7 @@ export function KageExperience() {
       <div ref={stageRef} className={"sm-kage-stage" + (expanded ? " is-expanded" : "")}>
         <LandingPageFrame key={revision} className="sm-kage-frame" title="THE SM STUDIOS EXPERIENCE — Where stillness reveals the unseen" sourceUrl="/landing-pages/kage.html" customization={customization} applyScene={observeScene} />
         {(expanded || fullscreen) && <button className="sm-kage-exit-expanded" type="button" aria-label="Exit expanded experience" onClick={expand}><Minimize size={16} aria-hidden="true" /> Exit expanded view</button>}
-        {status === "loading" && <p className="sm-kage-status" role="status">Loading the mountain temple…</p>}
+        {status === "loading" && <p className="sm-kage-status sm-motion-loading-row" role="status"><LoadingIndicator variant="orbit" label="Preparing experience" decorative /> Loading the mountain temple…</p>}
         {(status === "lost" || status === "unavailable") && (
           <div className="sm-kage-status sm-kage-error" role="status">
             <p>{status === "lost" ? "The graphics context was interrupted." : "The experience document could not load."}</p>

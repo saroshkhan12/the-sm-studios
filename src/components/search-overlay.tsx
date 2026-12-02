@@ -1,4 +1,5 @@
 "use client";
+import { LoadingIndicator, Skeleton } from "@/components/sm-motion";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -248,7 +249,7 @@ export function SearchOverlay({
 
             {loading ? (
               <div className="search-overlay-loading" role="status" aria-live="polite">
-                <span className="search-spinner" aria-hidden="true" />
+                <LoadingIndicator variant="bouncing-dots" size="small" label="Loading search results" decorative />
                 Loading the Etsy collection…
               </div>
             ) : error ? (

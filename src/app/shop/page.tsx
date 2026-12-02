@@ -1,4 +1,5 @@
 "use client";
+import { LoadingIndicator, Skeleton } from "@/components/sm-motion";
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { ArrowUpDown, Search, X, Layers, LayoutGrid, SlidersHorizontal } from "lucide-react";
@@ -312,13 +313,9 @@ function ShopGallery() {
           </MotionButton>
         </ScrollReveal>
       ) : loading ? (
-        <m.div className="product-grid product-grid-loading" aria-label="Loading products" aria-busy="true" initial={reduceMotion ? false : "hidden"} animate="visible">
+        <m.div className={"product-grid product-grid-loading"+(view==="gallery"?" sm-gallery-loading":"")} role="status" aria-label="Loading products" aria-busy="true">
           {Array.from({ length: 8 }, (_, index) => (
-            <div className="product-skeleton" key={index}>
-              <div />
-              <span />
-              <span />
-            </div>
+            <div className="sm-shop-skeleton" key={index}><Skeleton/><Skeleton/><Skeleton/></div>
           ))}
         </m.div>
       ) : filtered.length && view === "gallery" ? (
