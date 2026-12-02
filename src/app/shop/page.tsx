@@ -2,7 +2,7 @@
 import { LoadingIndicator, Skeleton } from "@/components/sm-motion";
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { ArrowUpDown, Search, X, Layers, LayoutGrid, SlidersHorizontal } from "lucide-react";
+import { Layers, LayoutGrid } from "lucide-react";
 import Link from "next/link";
 import "./studio-gallery.css";
 import { ArtworkCardStack } from "@/components/artwork-card-stack";
@@ -109,17 +109,6 @@ function ShopGallery() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const reduceMotion = useReducedMotion();
-  const filtersDialog = useRef<HTMLDialogElement>(null);
-  const filtersButton = useRef<HTMLButtonElement>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [draft, setDraft] = useState<Pick<Discovery, "type" | "sort" | "collection">>({type:"all",sort:"relevance",collection:"all"});
-  function openFilters() { setDraft({type,sort,collection}); filtersDialog.current?.showModal(); setSheetOpen(true); }
-  useEffect(() => {
-    if (!sheetOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previous; };
-  }, [sheetOpen]);
   useEffect(() => {
     const selected = document.querySelector(".studio-gallery-page .studio-collection-selector button[aria-pressed=true]");
     if (selected instanceof HTMLElement && window.matchMedia("(max-width:700px)").matches) {
@@ -203,10 +192,6 @@ function ShopGallery() {
         return matches;
     }
   }, [products, query, sort, type, collection]);
-  const draftCount = products.filter(product => {
-    const text = [product.title,product.description,product.category,product.collection.replaceAll("-", " "),collections.find(item=>item.slug===product.collection)?.name || "",...(product.tags || [])].join(" ").toLocaleLowerCase();
-    return query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean).every(token=>text.includes(token)) && (draft.type==="all" || product.type===draft.type) && (draft.collection==="all" || product.collection===draft.collection);
-  }).length;
   const selected = filtered.find(item => item.id === active) ?? filtered[0];
   const mixedCurrencies = new Set(filtered.map(item => item.currency)).size > 1;
 
@@ -219,44 +204,10 @@ function ShopGallery() {
 
       <div className="shop-toolbar studio-gallery-toolbar">
         <div className="studio-collection-selector glass-filter-group" role="group" aria-label="Filter by collection">
-          {[{ slug: "all", name: "All Work" }, ...collections].map(item => <button key={item.slug} type="button" className={"glass-chip" + (collection === item.slug ? " filter-active" : "")} aria-pressed={collection === item.slug} onClick={() => update({ collection: item.slug })}>{item.name}</button>)}
+          {[{ slug: "all", name: "All Work" }, ...collections].map(item => <button key={item.slug} type="button" className={"glass-chip" + (collection === item.slug ? " filter-active" : "")} aria-pressed={collection === item.slug} onClick={() => update({ collection: item.slug, query: "", type: "all", sort: "relevance", active: "" })}>{item.name}</button>)}
         </div>
-        <div className="search-field shop-search glass-control">
-          <Search size={17} aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            maxLength={300}
-            onChange={(event) => update({ query: event.target.value }, true)}
-            placeholder="Search artwork…"
-            aria-label="Search products by name, keyword, description or category"
-          />
-          {query && (
-            <MotionButton type="button" className="clear-search" onClick={() => update({ query: "" }, true)} aria-label="Clear search">
-              <X size={15} />
-            </MotionButton>
-          )}
-        </div>
-
-        <button ref={filtersButton} type="button" className="studio-mobile-filter glass-control" aria-haspopup="dialog" aria-expanded={sheetOpen} onClick={openFilters}><SlidersHorizontal size={17} aria-hidden="true" /> {type === "all" ? "Filters" : type === "apparel" ? "Clothing" : type === "physical" ? "Physical" : "Digital"}</button>
-        <label className="search-field shop-sort glass-control">
-          <ArrowUpDown size={16} aria-hidden="true" />
-          <span className="sr-only">Sort products by</span>
-          <select
-            aria-label="Sort products by"
-            value={sort}
-            onChange={(event) => update({ sort: event.target.value as SortOrder })}
-          >
-            <option value="relevance">Relevance</option>
-            <option value="featured">Featured</option>
-            <option value="newest">Newest</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
-            <option value="title">Alphabetical: A–Z</option>
-          </select>
-        </label>
-
       <div className="studio-discovery-summary">
+        {(query || type !== "all" || sort !== "relevance") && <button type="button" className="studio-reset-discovery" onClick={() => update({ query: "", type: "all", sort: "relevance", active: "" })}>Clear filters</button>}
       {!loading && !error && products.length > 0 && (
         <p className="sr-only" role="status" aria-live="polite">
           {filtered.length === products.length ? `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}` : `${filtered.length} of ${products.length} pieces`}
@@ -268,14 +219,7 @@ function ShopGallery() {
         </div>
       </div>
       </div>
-      <dialog ref={filtersDialog} className="studio-filter-sheet" aria-labelledby="studio-filter-title" onClose={()=>{setSheetOpen(false);filtersButton.current?.focus({preventScroll:true});}} onClick={event=>{if(event.target===event.currentTarget)filtersDialog.current?.close();}}>
-        <div className="studio-filter-content"><div className="studio-filter-heading"><h2 id="studio-filter-title">Refine your gallery</h2><button type="button" aria-label="Close filters" onClick={()=>filtersDialog.current?.close()}><X size={22} aria-hidden="true"/></button></div>
-          <label>Collection<select value={draft.collection} onChange={e=>setDraft(d=>({...d,collection:e.target.value}))}>{[{slug:"all",name:"All Work"},...collections].map(item=><option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>
-          <fieldset><legend>Product type</legend><div className="studio-sheet-types">{([["all","All types"],["physical","Physical"],["apparel","Clothing"],["digital","Digital"]] as const).map(([value,label])=><button key={value} type="button" aria-pressed={draft.type===value} onClick={()=>setDraft(d=>({...d,type:value}))}>{label}</button>)}</div></fieldset>
-          <label>Sort products by<select value={draft.sort} onChange={e=>setDraft(d=>({...d,sort:e.target.value as SortOrder}))}><option value="relevance">Relevance</option><option value="featured">Featured</option><option value="newest">Newest</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option><option value="title">Alphabetical: A–Z</option></select></label>
-          <div className="studio-sheet-actions"><button type="button" onClick={()=>setDraft({type:"all",sort:"relevance",collection:"all"})}>Clear filters</button><button type="button" onClick={()=>{update(draft);filtersDialog.current?.close();}}>Show {draftCount} {draftCount===1?"piece":"pieces"}</button></div>
-        </div>
-      </dialog>
+
       {mixedCurrencies && sort.startsWith("price-") && <p className="studio-collection-note">Prices sorted within each currency.</p>}
 
 
