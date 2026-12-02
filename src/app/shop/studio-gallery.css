@@ -557,7 +557,7 @@ html[data-theme="dark"] .artwork-stack-hint {
 .studio-product-stack .artwork-stack-arrows button:disabled { opacity:.35; cursor:default; }
 .studio-product-stack .artwork-stack-hint { font-size:10px; line-height:1.5; }
 .studio-artwork-unavailable { position:absolute; inset:0; display:grid; place-items:center; color:#4d453c; font-size:13px; }
-.studio-product-stack .gallery-lightbox .studio-artwork-unavailable { color:#f5f1e9; }
+.studio-product-stack .gallery-lightbox .studio-artwork-unavailable { color:var(--viewer-ink); }
 .studio-gallery-page :is(button,a):focus-visible { outline:2px solid #b96f55; outline-offset:3px; }
 .studio-gallery-end { display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; padding:28px 0; border-top:1px solid var(--sm-glass-edge); font-size:13px; }
 .studio-gallery-end a { text-decoration:underline; text-underline-offset:4px; }

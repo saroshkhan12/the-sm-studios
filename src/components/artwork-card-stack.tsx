@@ -9,11 +9,12 @@ import { collections, currencyLabel } from "@/data/catalog";
 import type { EtsyProduct } from "@/lib/etsy";
 import { addToCart, FAVORITES_EVENT, CART_EVENT, readCart, readFavorites, toggleFavorite } from "@/lib/shop-storage";
 
-function ArtworkImage({ product, active }: { product: EtsyProduct; active: boolean }) {
+function ArtworkImage({ product, active, preview = false }: { product: EtsyProduct; active: boolean; preview?: boolean }) {
   const [failed, setFailed] = useState(false);
   return product.image && !failed ? (
     <Image key={product.image} src={product.image} alt={active ? product.title : ""} fill
-      sizes={active ? "(max-width: 700px) 94vw, (max-width: 1100px) 55vw, 560px" : "(max-width: 700px) 45vw, 340px"}
+      style={{ objectFit: "contain", objectPosition: "center" }}
+      sizes={preview ? "(max-width: 700px) 94vw, (max-width: 1280px) 92vw, 1200px" : active ? "(max-width: 700px) 94vw, (max-width: 1100px) 55vw, 560px" : "(max-width: 700px) 45vw, 340px"}
       draggable={false} onError={() => setFailed(true)} />
   ) : <div className="studio-artwork-unavailable">Image unavailable</div>;
 }
@@ -43,6 +44,12 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
     return () => { for (const event of [FAVORITES_EVENT, CART_EVENT, "storage"]) window.removeEventListener(event, sync); };
   }, []);
   useEffect(() => { setNotice(""); }, [product?.id]);
+  useEffect(() => {
+    if (!expanded) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [expanded]);
 
   function move(direction: number) {
     if (count > 1) onSelect(items[(active + direction + count) % count].id);
@@ -138,10 +145,10 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
               <button type="button" disabled={count < 2} onClick={() => move(1)} aria-label="Next artwork"><ArrowRight size={18} aria-hidden="true" /></button>
             </div>
       </div>
-      <dialog ref={dialog} className="gallery-lightbox" aria-label="Enlarged artwork" onClose={() => { setExpanded(false); expandButton.current?.focus(); }} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <dialog ref={dialog} className="gallery-lightbox" aria-label="Enlarged artwork" onClose={() => { setExpanded(false); expandButton.current?.focus({ preventScroll: true }); }} onClick={event => { if (event.target === event.currentTarget) { const bounds = event.currentTarget.getBoundingClientRect(); if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.current?.close(); } }}>
         <div className="gallery-lightbox-content">
-          <div className="gallery-lightbox-toolbar"><p>{product.title}</p><button type="button" aria-label="Close enlarged image" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button></div>
-          <div className="gallery-lightbox-image">{expanded && <ArtworkImage key={product.id} product={product} active />}</div>
+          <div className="gallery-lightbox-toolbar"><div className="gallery-lightbox-caption"><span>{collection?.name ?? product.category}</span><p>{product.title}</p></div><button type="button" aria-label="Close enlarged image" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button></div>
+          <div className="gallery-lightbox-image">{expanded && <ArtworkImage key={product.id} product={product} active preview />}</div>
         </div>
       </dialog>
     </section>

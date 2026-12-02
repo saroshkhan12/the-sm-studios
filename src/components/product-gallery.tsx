@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Expand, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSwipeNavigation } from "@/hooks/use-swipe-navigation";
 import { MotionButton } from "@/components/motion-button";
@@ -29,6 +29,12 @@ export function ProductGallery({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [lightboxOpen]);
   const [selected, setSelected] = useState(0);
   const [direction, setDirection] = useState(1);
   const [failedImages, setFailedImages] = useState<string[]>([]);
@@ -135,14 +141,14 @@ export function ProductGallery({
           ))}
         </div>
       )}
-      <dialog ref={dialogRef} className="gallery-lightbox" aria-label={title + " enlarged images"} onClose={() => { setLightboxOpen(false); expandRef.current?.focus(); }} onClick={(event) => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
+      <dialog ref={dialogRef} className="gallery-lightbox" aria-label={title + " enlarged images"} onClose={() => { setLightboxOpen(false); expandRef.current?.focus({ preventScroll: true }); }} onClick={(event) => { if (event.target === event.currentTarget) { const bounds = event.currentTarget.getBoundingClientRect(); if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialogRef.current?.close(); } }}>
         <div className="gallery-lightbox-content">
           <div className="gallery-lightbox-toolbar">
-            <p>{title}</p>
+            <div className="gallery-lightbox-caption"><span>Artwork preview</span><p>{title}</p></div>
             <button type="button" aria-label="Close enlarged image" onClick={() => dialogRef.current?.close()}><X size={22} aria-hidden="true" /></button>
           </div>
           <div className="gallery-lightbox-image">
-            {lightboxOpen && currentImage && <Image src={currentImage} alt={title} fill sizes="100vw" className="object-contain" onError={() => markFailed(currentImage)} />}
+            {lightboxOpen && (currentImage ? <Image src={currentImage} alt={title} fill sizes="(max-width: 700px) 94vw, (max-width: 1280px) 92vw, 1200px" style={{ objectFit: "contain", objectPosition: "center" }} onError={() => markFailed(currentImage)} /> : <div className="gallery-lightbox-unavailable" role="status">Image unavailable</div>)}
           </div>
           {availableImages.length > 1 && <div className="gallery-lightbox-controls">
             <button type="button" aria-label="Previous image" onClick={() => handleSwipe("previous")}><ChevronLeft size={20} aria-hidden="true" /></button>
