@@ -13,6 +13,7 @@ const nextConfig = {
 
   async headers() {
     return [
+      { source: "/landing-pages/sm-studio-experience.html", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] },
       { source: "/landing-pages/kage.html", headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }] },
     ];
   },

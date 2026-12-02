@@ -201,7 +201,7 @@ export default async function Home() {
         <div className="studio-experience-copy">
           <span className="studio-experience-kicker">BEYOND THE GALLERY</span>
           <h2 id="studio-experience-title">THE SM STUDIOS <em>EXPERIENCE</em></h2>
-          <p className="studio-experience-tagline">Where stillness reveals the unseen.</p>
+          <p className="studio-experience-tagline">From Activism to Art — Designs That Speak.</p>
           <p>A five-chapter cinematic journey through a Japanese mountain temple after dark.</p>
           <Link href="/experience" className="studio-experience-link">ENTER THE EXPERIENCE <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>

@@ -1,5 +1,5 @@
 "use client";
-import { LoadingIndicator, Skeleton } from "@/components/sm-motion";
+import { LoadingIndicator } from "@/components/sm-motion";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, useRef } from "react";
@@ -86,7 +86,7 @@ export function KageExperience() {
     const doc = frame.contentDocument;
     if (!doc || doc.readyState === "loading" || doc.URL === "about:blank") return;
     // Presentation-only text changes in the loaded document. Original source and authored geometry stay untouched.
-    doc.title = "THE SM STUDIOS EXPERIENCE — Where stillness reveals the unseen";
+    doc.title = "THE SM STUDIOS EXPERIENCE — From Activism to Art";
     const wordmark = doc.querySelector(".brand-tx > b");
     if (wordmark) wordmark.textContent = "THE SM STUDIOS";
     const intro = doc.querySelector("#gate .lead");
@@ -122,9 +122,9 @@ export function KageExperience() {
         </div>
       </div>
       <div ref={stageRef} className={"sm-kage-stage" + (expanded ? " is-expanded" : "")}>
-        <LandingPageFrame key={revision} className="sm-kage-frame" title="THE SM STUDIOS EXPERIENCE — Where stillness reveals the unseen" sourceUrl="/landing-pages/kage.html" customization={customization} applyScene={observeScene} />
+        <LandingPageFrame key={revision} className="sm-kage-frame" title="THE SM STUDIOS EXPERIENCE — From Activism to Art" sourceUrl="/landing-pages/sm-studio-experience.html" customization={customization} applyScene={observeScene} />
         {(expanded || fullscreen) && <button className="sm-kage-exit-expanded" type="button" aria-label="Exit expanded experience" onClick={expand}><Minimize size={16} aria-hidden="true" /> Exit expanded view</button>}
-        {status === "loading" && <p className="sm-kage-status sm-motion-loading-row" role="status"><LoadingIndicator variant="orbit" label="Preparing experience" decorative /> Loading the mountain temple…</p>}
+        {status === "loading" && <p className="sm-kage-status sm-motion-loading-row" role="status"><LoadingIndicator variant="orbit" label="Preparing experience" decorative /> Preparing the studio experience…</p>}
         {(status === "lost" || status === "unavailable") && (
           <div className="sm-kage-status sm-kage-error" role="status">
             <p>{status === "lost" ? "The graphics context was interrupted." : "The experience document could not load."}</p>
@@ -133,11 +133,11 @@ export function KageExperience() {
         )}
       </div>
       <div className="sm-kage-colophon">
-        <p>Five chapters. Scroll inside the scene to explore Kyoto after dark.</p>
+        <p>Five chapters. Scroll inside the scene to discover our art, culture and creative collections.</p>
         <p className="sm-kage-credit">Presented by THE SM STUDIOS · Original Kage experience by ThreeUI.</p>
         <Link href="/shop">Return to the gallery <ArrowUpRight size={15} aria-hidden="true" /></Link>
       </div>
-      <noscript><p><a href="/landing-pages/kage.html">Open the original experience</a> or <a href="/shop">return to the gallery</a>.</p></noscript>
+      <noscript><p><a href="/landing-pages/sm-studio-experience.html">Open the studio experience</a> or <a href="/shop">return to the gallery</a>.</p></noscript>
     </section>
   );
 }
