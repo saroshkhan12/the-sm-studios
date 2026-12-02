@@ -412,16 +412,16 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       </main>
 
       <m.footer
-        className="footer glass-footer" data-public-footer={!isAdminRoute ? "true" : undefined}
-        initial="hidden"
-        whileInView={reduceMotion ? undefined : "visible"}
+        className={`footer glass-footer${pathname === "/shop" ? " studio-shop-footer" : ""}`} data-public-footer={!isAdminRoute ? "true" : undefined}
+        initial={false}
+        animate="visible"
         viewport={{ once: true, amount: 0.08 }}
         variants={fadeUp}
       >
         <m.div
           className="footer-top"
-          initial="hidden"
-          whileInView={reduceMotion ? undefined : "visible"}
+          initial={false}
+          animate="visible"
           viewport={{ once: true, amount: 0.1 }}
           variants={staggerContainer}
         >

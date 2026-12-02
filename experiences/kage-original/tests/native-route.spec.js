@@ -525,7 +525,13 @@ test("shop supports multiword searches regardless of word order and filters by t
   await page.getByRole("button", { name: "Grid", exact: true }).click();
   await search.fill("print olive");
   await expect(page.locator(".results-count")).toContainText("2 of 2");
-  await page.getByRole("button", { name: "Physical", exact: true }).click();
+  const compactFilters = page.getByRole("button", { name: "Filters", exact: true });
+  if (await compactFilters.isVisible()) {
+    await compactFilters.click();
+    const sheet = page.getByRole("dialog", { name: "Refine your gallery" });
+    await sheet.getByRole("button", { name: "Physical", exact: true }).click();
+    await sheet.getByRole("button", { name: "Show 1 piece", exact: true }).click();
+  } else await page.getByRole("button", { name: "Physical", exact: true }).click();
   await expect(page.locator(".results-count")).toContainText("1 of 2");
   await expect(page.getByRole("heading", { name: "Olive Branch Print" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Olive Branch Digital" })).toHaveCount(0);
@@ -706,4 +712,46 @@ test("architectural homepage keeps artwork and theme controls accessible at ever
   await page.getByRole("link", { name: "Explore Arabic Calligraphy" }).click();
   await expect(page).toHaveURL(/collection=arabic-calligraphy/);
   await expect(page.getByRole("button",{name:"Arabic Calligraphy",exact:true})).toHaveAttribute("aria-pressed","true");
+});
+
+test("mobile single-artwork exhibition and compact filter sheet",async({page},testInfo)=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route("**/api/etsy/products",route=>route.fulfill({json:{products:studioFixture(24),configured:true}}));
+  await page.goto("/shop?view=gallery");
+  const stage=page.getByRole("region",{name:"Product gallery"});
+  const card=stage.locator(".is-active");
+  await expect(card).toBeVisible();
+  await expect(stage.locator(".artwork-stack-card:visible")).toHaveCount(1);
+  const art=await card.locator(".artwork-stack-image").boundingBox();
+  expect(art.width).toBeGreaterThanOrEqual(340);
+  expect(art.y).toBeLessThan(500);
+  const filter=page.getByRole("button",{name:"Filters",exact:true});
+  await filter.click();
+  const sheet=page.getByRole("dialog",{name:"Refine your gallery"});
+  await expect(sheet).toBeVisible();
+  await sheet.getByLabel("Collection",{exact:true}).selectOption("islamic-art");
+  await expect(sheet.getByRole("button",{name:"Show 12 pieces"})).toBeVisible();
+  await testInfo.attach("mobile-filter-sheet-fixture",{body:await page.screenshot({animations:"disabled"}),contentType:"image/png"});
+  await page.keyboard.press("Escape");
+  await expect(filter).toBeFocused();
+  await expect(page.locator(".results-count")).toContainText("24 of 24");
+  await filter.click();
+  await sheet.getByLabel("Collection",{exact:true}).selectOption("islamic-art");
+  await sheet.getByRole("button",{name:"Show 12 pieces"}).click();
+  await expect(page.locator(".results-count")).toContainText("12 of 24");
+  await expect(page).toHaveURL(/collection=islamic-art/);
+  for(const [width,height] of [[320,568],[360,640],[375,667],[390,844],[393,852],[414,896],[430,932],[844,390],[768,1024],[820,1180],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1440],[3440,1440]]){
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(card.getByRole("link",{name:"VIEW ARTWORK"})).toBeVisible();
+    if(width<=700)await expect(stage.locator(".artwork-stack-card:visible")).toHaveCount(1);
+    if([390,768,1440].includes(width)){
+      for(const wanted of ["dark","light"]){
+        if(await page.locator("html").getAttribute("data-theme")!==wanted)await page.locator(".theme-toggle").click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme",wanted);
+        await testInfo.attach("studio-gallery-fixture-"+wanted+"-"+width,{body:await page.screenshot({fullPage:true,animations:"disabled"}),contentType:"image/png"});
+      }
+    }
+  }
 });

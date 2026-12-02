@@ -13,7 +13,7 @@ function ArtworkImage({ product, active }: { product: EtsyProduct; active: boole
   const [failed, setFailed] = useState(false);
   return product.image && !failed ? (
     <Image key={product.image} src={product.image} alt={active ? product.title : ""} fill
-      sizes={active ? "(max-width: 700px) 82vw, (max-width: 1100px) 55vw, 560px" : "(max-width: 700px) 45vw, 340px"}
+      sizes={active ? "(max-width: 700px) 94vw, (max-width: 1100px) 55vw, 560px" : "(max-width: 700px) 45vw, 340px"}
       draggable={false} onError={() => setFailed(true)} />
   ) : <div className="studio-artwork-unavailable">Image unavailable</div>;
 }
@@ -63,7 +63,7 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
     if (start?.id !== event.pointerId) return;
     const dx = event.clientX - start.x, dy = event.clientY - start.y;
     gesture.current = null;
-    suppressClick.current = start.moved;
+    suppressClick.current = start.moved || Math.abs(dx) > 12;
     if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.15) move(dx < 0 ? 1 : -1);
   }
   function save() {
