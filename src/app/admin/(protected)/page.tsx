@@ -1,7 +1,7 @@
 "use client";
 import { LoadingIndicator, Skeleton } from "@/components/sm-motion";
 
-import { ChangeEvent, useCallback, useEffect, useState } from "react";
+import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
   FileImage,
@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   UserRound,
-  Users, Layers, Menu, Sun, Moon, ArrowUpRight, Search, RefreshCw, Tag, ChevronRight,
+  Users, Layers, Menu, Sun, Moon, ArrowUpRight, Search, RefreshCw, Tag, ChevronRight, X,
 } from "lucide-react";
 import {
   AnimatePresence,
@@ -260,16 +260,41 @@ export default function Admin() {
     }
   }
 
+  const sidebarRef = useRef<HTMLElement>(null);
+  const navTrigger = useRef<HTMLButtonElement>(null);
+  const workspaceRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!navOpen) return;
+    const media = window.matchMedia("(max-width: 900px)");
+    if (!media.matches) { setNavOpen(false); return; }
+    const sidebar = sidebarRef.current;
+    const workspace = workspaceRef.current;
+    const previousOverflow = document.body.style.overflow;
+    const previousInert = workspace?.inert ?? false;
+    document.body.style.overflow = "hidden";
+    if (workspace) workspace.inert = true;
+    const focusFrame = requestAnimationFrame(() => sidebar?.querySelector<HTMLButtonElement>(".os-drawer-close")?.focus());
+    const onResize = () => { if (!media.matches) setNavOpen(false); };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setNavOpen(false);
-        document.querySelector<HTMLButtonElement>(".os-mobile-toolbar button")?.focus();
+      if (event.key === "Escape") { event.preventDefault(); setNavOpen(false); }
+      if (event.key !== "Tab" || !sidebar) return;
+      const controls = Array.from(sidebar.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex="0"]')).filter(el => el.getClientRects().length > 0);
+      const first = controls[0], last = controls[controls.length - 1];
+      if (!first || !last) return;
+      if (!sidebar.contains(document.activeElement) || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
+        event.preventDefault(); (event.shiftKey ? last : first).focus();
       }
     };
+    media.addEventListener("change", onResize);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = previousOverflow;
+      if (workspace) workspace.inert = previousInert;
+      media.removeEventListener("change", onResize);
+      document.removeEventListener("keydown", onKey);
+      if (media.matches) navTrigger.current?.focus({ preventScroll: true });
+    };
   }, [navOpen]);
 
   const currentLabel =
@@ -287,14 +312,20 @@ export default function Admin() {
         className={`admin-shell studio-os${profile?.preferences.compactDashboard ? " is-compact" : ""}${navOpen ? " is-nav-open" : ""}${collapsed ? " is-sidebar-collapsed" : ""}`}
         data-reduce-motion={profile?.preferences.reduceMotion ? "true" : undefined}
       >
-      <div className="os-mobile-toolbar"><Link href="/" className="os-mobile-brand"><Layers size={19} aria-hidden="true" /> STUDIO OS</Link><button type="button" aria-label="Toggle workspace navigation" aria-expanded={navOpen} aria-controls="os-sidebar" onClick={() => setNavOpen(v => !v)}><Menu size={22} aria-hidden="true" /></button></div>
+      <div className="os-mobile-toolbar"><div className="os-mobile-brand"><Layers size={20} aria-hidden="true" /><span><strong>STUDIO OS</strong><small>{currentLabel}</small></span></div><button ref={navTrigger} type="button" aria-label="Toggle workspace navigation" aria-expanded={navOpen} aria-controls="os-sidebar" onClick={() => setNavOpen(v => !v)}><Menu size={22} aria-hidden="true" /></button></div>
+      {navOpen && <div className="os-drawer-backdrop" aria-hidden="true" onClick={() => setNavOpen(false)} />}
       <m.aside
+        ref={sidebarRef}
+        role={navOpen ? "dialog" : undefined}
+        aria-modal={navOpen ? true : undefined}
+        aria-label={navOpen ? "Workspace navigation" : undefined}
         id="os-sidebar"
         className="admin-side"
         initial={reduceMotion ? false : "hidden"}
         animate="visible"
         variants={fadeDown}
       >
+        <button className="os-drawer-close" type="button" aria-label="Close workspace navigation" onClick={() => setNavOpen(false)}><X size={21} aria-hidden="true" /></button>
         <div className="admin-side-brand">
           <div className="os-brand-mark"><Layers size={22} aria-hidden="true" /></div><strong>THE SM STUDIOS</strong>
           <span>STUDIO OS</span>
@@ -348,6 +379,7 @@ export default function Admin() {
       </m.aside>
 
       <m.section
+        ref={workspaceRef}
         id="admin-content"
         className="admin-main"
         initial={reduceMotion ? false : "hidden"}

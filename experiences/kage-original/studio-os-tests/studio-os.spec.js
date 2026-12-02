@@ -107,6 +107,17 @@ test("isolated Owner and Administrator approval, session and catalog workflows",
       }
     }
     await page.setViewportSize({width:390,height:844});
+    const beforeDrawer = await page.locator(".admin-main").boundingBox();
+    await page.getByRole("button",{name:"Toggle workspace navigation"}).click();
+    await expect(page.getByRole("dialog",{name:"Workspace navigation"})).toBeVisible();
+    await expect(page.getByRole("button",{name:"Close workspace navigation"})).toBeFocused();
+    await expect.poll(()=>page.evaluate(()=>document.querySelector("#admin-content").inert)).toBe(true);
+    const afterDrawer = await page.locator(".admin-main").boundingBox();
+    expect(Math.abs(afterDrawer.y-beforeDrawer.y)).toBeLessThanOrEqual(1);
+    await bounds(page,"#os-sidebar");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button",{name:"Toggle workspace navigation"})).toBeFocused();
+    await expect(page.getByRole("navigation",{name:"Admin sections"})).not.toBeVisible();
     await page.getByRole("button",{name:"Toggle workspace navigation"}).click();
     await expect(page.getByRole("navigation",{name:"Admin sections"})).toBeVisible();
     await picture(page,testInfo,"owner-mobile-navigation");
