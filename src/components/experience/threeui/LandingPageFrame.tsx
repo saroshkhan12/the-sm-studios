@@ -18,6 +18,8 @@ export type LandingPageFrameProps = {
   className?: string;
   /** Loaded directly when the packaged document is byte-exact. */
   sourceUrl: string;
+  /** Allow explicit user-initiated exit links only for trusted same-origin experiences. */
+  allowTopNavigationByUserActivation?: boolean;
   /** Set only for derived variants; the frame renders this instead of fetching sourceUrl. */
   srcDoc?: string;
   style?: CSSProperties;
@@ -115,6 +117,7 @@ export function applyBackgroundPresentation(
 }
 
 export function LandingPageFrame({
+  allowTopNavigationByUserActivation = false,
   applyScene,
   backgroundCanvasSelector,
   backgroundVisualSelector,
@@ -147,7 +150,7 @@ export function LandingPageFrame({
         ref={frameRef}
         title={title}
         {...(srcDoc ? { srcDoc } : { src: sourceUrl })}
-        sandbox={srcDoc ? SRCDOC_FRAME_SANDBOX : URL_FRAME_SANDBOX}
+        sandbox={srcDoc ? SRCDOC_FRAME_SANDBOX : URL_FRAME_SANDBOX + (allowTopNavigationByUserActivation ? " allow-top-navigation-by-user-activation" : "")}
         loading="eager"
         onLoad={(event) => {
           applyPageCustomization(event.currentTarget, customization);

@@ -59,11 +59,12 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const isAdminRoute = pathname.startsWith("/admin");
+  const isImmersiveRoute = pathname === "/experience";
   const [isScrolled, setIsScrolled] = useState(false);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (isAdminRoute) return;
+    if (isAdminRoute || isImmersiveRoute) return;
 
     const updateScrollState = () => {
       const next = window.scrollY > 24;
@@ -73,7 +74,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     updateScrollState();
     window.addEventListener("scroll", updateScrollState, { passive: true });
     return () => window.removeEventListener("scroll", updateScrollState);
-  }, [isAdminRoute]);
+  }, [isAdminRoute, isImmersiveRoute]);
   const menuOverlayRef = useRef<HTMLDivElement>(null);
   const previousMenuFocus = useRef<HTMLElement | null>(null);
 
@@ -101,6 +102,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setMenuOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -146,6 +148,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }, [menuOpen]);
 
   useEffect(() => {
+    if (isImmersiveRoute) return;
     function handleQuickSearch(event: KeyboardEvent) {
       const target = event.target;
       const typing =
@@ -165,7 +168,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     }
     document.addEventListener("keydown", handleQuickSearch);
     return () => document.removeEventListener("keydown", handleQuickSearch);
-  }, [menuOpen]);
+  }, [menuOpen, isImmersiveRoute]);
+
+  if (isImmersiveRoute) return <main className="studio-immersive-shell">{children}</main>;
 
   if (isAdminRoute) return <main className="studio-os-root">{children}</main>;
 
