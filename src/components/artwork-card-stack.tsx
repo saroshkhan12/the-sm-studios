@@ -109,14 +109,12 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
             <div className="artwork-stack-image">
               <ArtworkImage key={item.image || item.id} product={item} active={isActive} />
               {isActive && <>
-                <span className="artwork-stack-index">{String(active + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
-                {count > 1 && <div className="studio-image-navigation"><button type="button" aria-label="Previous artwork in gallery" onClick={() => move(-1)}><ArrowLeft size={18} aria-hidden="true" /></button><button type="button" aria-label="Next artwork in gallery" onClick={() => move(1)}><ArrowRight size={18} aria-hidden="true" /></button></div>}
                 {item.image && <button ref={expandButton} type="button" className="studio-stack-expand" aria-label="Enlarge artwork image" onClick={() => { dialog.current?.showModal(); setExpanded(true); }}><Expand size={18} aria-hidden="true" /></button>}
               </>}
             </div>
             <div className="artwork-stack-copy">
               <span className="eyebrow">{collections.find(c => c.slug === item.collection)?.name ?? item.category}</span>
-              <h3><Link href={"/shop/" + encodeURIComponent(item.slug)} title={item.title}>{item.title}</Link></h3>
+              <h3>{isActive ? <Link href={"/shop/" + encodeURIComponent(item.slug)} title={item.title}>{item.title}</Link> : item.title}</h3>
               <div className="studio-stack-price"><strong>{currencyLabel(item.price, item.currency)}</strong><span>{item.available ? "Available on Etsy" : "Currently unavailable"}</span></div>
               {isActive ? <>
                 <div className="studio-stack-actions">
@@ -131,16 +129,15 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
             {!isActive && <button className="studio-stack-adjacent" type="button" tabIndex={-1} aria-hidden="true" onClick={() => onSelect(item.id)} />}
           </article>;
         })}
+        <div className="artwork-stack-controls studio-exhibition-controls" role="group" aria-label="Artwork navigation">
+              <button type="button" disabled={count < 2} onClick={() => move(-1)} aria-label="Previous artwork"><ArrowLeft size={18} aria-hidden="true" /></button>
+              <div className="studio-exhibition-position">
+                <span className="artwork-stack-current" role="status" aria-label={`Artwork ${active + 1} of ${count}`}><strong>{String(active + 1).padStart(2, "0")}</strong><span aria-hidden="true"> — </span>{String(count).padStart(2, "0")}</span>
+                <div className="studio-stack-progress" aria-hidden="true"><span style={{ width: `${100 * (active + 1) / count}%` }} /></div>
+              </div>
+              <button type="button" disabled={count < 2} onClick={() => move(1)} aria-label="Next artwork"><ArrowRight size={18} aria-hidden="true" /></button>
+            </div>
       </div>
-      <div className="artwork-stack-controls">
-        <span className="artwork-stack-current" role="status" aria-label={`Artwork ${active + 1} of ${count}`}><strong>{String(active + 1).padStart(2, "0")}</strong> / {String(count).padStart(2, "0")}</span>
-        <div className="studio-stack-progress" aria-hidden="true"><span style={{ width: `${100 * (active + 1) / count}%` }} /></div>
-        <div className="artwork-stack-arrows">
-          <button type="button" disabled={count < 2} onClick={() => move(-1)} aria-label="Previous artwork"><ArrowLeft size={18} aria-hidden="true" /></button>
-          <button type="button" disabled={count < 2} onClick={() => move(1)} aria-label="Next artwork"><ArrowRight size={18} aria-hidden="true" /></button>
-        </div>
-      </div>
-      {count > 1 && <p className="artwork-stack-hint">SWIPE OR USE THE ARROWS TO EXPLORE</p>}
       <dialog ref={dialog} className="gallery-lightbox" aria-label="Enlarged artwork" onClose={() => { setExpanded(false); expandButton.current?.focus(); }} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className="gallery-lightbox-content">
           <div className="gallery-lightbox-toolbar"><p>{product.title}</p><button type="button" aria-label="Close enlarged image" onClick={() => dialog.current?.close()}><X size={20} aria-hidden="true" /></button></div>
