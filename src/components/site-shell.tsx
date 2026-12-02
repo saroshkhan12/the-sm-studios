@@ -40,6 +40,7 @@ const navigation = [
   { label: "Shop", href: "/shop" },
   { label: "Experience", href: "/experience" },
   { label: "Contact", href: "/contact" },
+  { label: "Admin Login", href: "/admin/login" },
 ];
 
 function NavigationLabel({ label }: { label: string }) {
