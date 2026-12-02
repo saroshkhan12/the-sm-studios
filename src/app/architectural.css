@@ -217,3 +217,35 @@ main[data-public-main] .studio-editorial-products .product-card .product-info h3
  .architectural-home .studio-editorial-products .product-info h3{font-size:19px}
 }
 @media(max-width:360px){.architectural-home .architectural-hero .hero-pagination-dots{display:none}.architectural-home .architectural-hero .hero-buttons .btn{font-size:10px;letter-spacing:0}}
+
+/* Homepage closing invitation — isolated editorial composition. */
+html[data-theme] .architectural-home .studio-invitation-editorial {
+  --inv-bg:#121110;--inv-wall:#2c2520;--inv-ink:#f2e9dc;--inv-muted:#d1c3b3;--inv-accent:#c9aa7c;--inv-line:#c9aa7c40;--inv-primary:#c9aa7c;--inv-primary-ink:#29231f;
+  position:relative;isolation:isolate;overflow:hidden;display:block;
+  padding:clamp(36px,5vw,76px) var(--arch-gutter) 22px;
+  background:radial-gradient(ellipse at 12% 0%,var(--inv-wall),transparent 70%),var(--inv-bg);
+  color:var(--inv-ink);border-top:1px solid var(--inv-line);
+}
+html[data-theme=light] .architectural-home .studio-invitation-editorial {
+  --inv-bg:#f7f3ec;--inv-wall:#e4d5c4;--inv-ink:#29231f;--inv-muted:#51483f;--inv-accent:#702f39;--inv-line:#702f3938;--inv-primary:#702f39;--inv-primary-ink:#fffcf7;
+}
+.studio-invitation-editorial:before{content:"";position:absolute;z-index:-1;pointer-events:none;width:clamp(240px,40vw,640px);aspect-ratio:1;left:12%;top:12%;border:1px solid var(--inv-line);border-radius:50%;opacity:.38;box-shadow:0 0 0 22px #c9aa7c08,0 0 0 44px #c9aa7c06}
+.studio-invitation-inner{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:clamp(28px,7vw,110px);max-width:1400px;margin:auto}
+.studio-invitation-heading,.studio-invitation-destinations{min-width:0}
+.studio-invitation-kicker{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:600;letter-spacing:.13em;color:var(--inv-accent)}
+.studio-invitation-kicker>span{width:24px;height:1px;background:currentColor}
+html[data-theme] .studio-invitation-editorial h2{font:400 clamp(38px,4.8vw,72px)/1.04 var(--arch-serif,Georgia,serif);letter-spacing:-.03em;margin:18px 0;color:var(--inv-ink)}
+html[data-theme] .studio-invitation-editorial h2 em{color:var(--inv-accent);font-weight:400}
+html[data-theme] .studio-invitation-editorial p{max-width:43ch;font-size:15px;line-height:1.7;color:var(--inv-muted);margin:0}
+.studio-invitation-destinations{display:grid;gap:10px}
+html[data-theme] .studio-invitation-editorial .studio-invitation-destination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(16px,2vw,24px);border:1px solid var(--inv-line);border-radius:10px;background:transparent;color:var(--inv-ink);text-decoration:none}
+html[data-theme] .studio-invitation-editorial .studio-invitation-primary{background:var(--inv-primary);color:var(--inv-primary-ink);border-color:var(--inv-primary)}
+.studio-invitation-destination>span:first-child{display:grid;gap:5px;min-width:0}
+.studio-invitation-destination small{font-size:10px;letter-spacing:.1em;font-weight:600}
+.studio-invitation-destination strong{font:400 clamp(23px,2.2vw,32px)/1.15 var(--arch-serif,Georgia,serif)}
+.studio-invitation-destination>span:first-child>span{font-size:12px;line-height:1.5}
+.studio-invitation-arrow{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid currentColor;border-radius:50%}
+.studio-invitation-signature{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;max-width:1400px;margin:clamp(28px,4vw,54px) auto 0;padding-top:16px;border-top:1px solid var(--inv-line);color:var(--inv-muted);font-size:10px;letter-spacing:.1em}
+.studio-invitation-editorial a:focus-visible{outline:2px solid var(--inv-accent);outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){.studio-invitation-destination,.studio-invitation-arrow{transition:transform .2s ease,border-color .2s ease}.studio-invitation-destination:hover{transform:translateY(-2px);border-color:var(--inv-accent)}.studio-invitation-destination:hover .studio-invitation-arrow{transform:rotate(8deg)}}
+@media(max-width:760px){.studio-invitation-inner{grid-template-columns:minmax(0,1fr);gap:24px}.studio-invitation-editorial:before{left:24%;top:-10%}html[data-theme] .studio-invitation-editorial h2{font-size:clamp(38px,9vw,52px);margin:14px 0}html[data-theme] .studio-invitation-editorial p{font-size:14px}.studio-invitation-signature{font-size:9px}}

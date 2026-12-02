@@ -163,9 +163,25 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="studio-invitation" aria-labelledby="studio-invitation-title">
-        <div><span className="eyebrow">AN OPEN INVITATION</span><h2 id="studio-invitation-title">Let's create something <em>meaningful.</em></h2></div>
-        <div><p>Discover the artwork, get to know the studio or start a conversation.</p><div className="studio-invitation-actions"><Link className="btn btn-light" href="/contact">CONTACT THE STUDIO <ArrowUpRight size={16} aria-hidden="true" /></Link><Link className="text-link" href="/shop">EXPLORE THE GALLERY <ArrowUpRight size={15} aria-hidden="true" /></Link></div></div>
+      <section className="studio-invitation studio-invitation-editorial" aria-labelledby="studio-invitation-title">
+        <div className="studio-invitation-inner">
+          <div className="studio-invitation-heading">
+            <span className="studio-invitation-kicker"><span aria-hidden="true" /> AN OPEN INVITATION</span>
+            <h2 id="studio-invitation-title">Let's create something<br /><em>meaningful.</em></h2>
+            <p>Discover art that reflects your story, or get in touch with the studio. We'd love to hear from you.</p>
+          </div>
+          <div className="studio-invitation-destinations">
+            <Link href="/shop" className="studio-invitation-destination studio-invitation-primary">
+              <span><small>01 / DISCOVER</small><strong>Explore the gallery</strong><span>Find a piece that speaks to you.</span></span>
+              <span className="studio-invitation-arrow"><ArrowUpRight size={22} aria-hidden="true" /></span>
+            </Link>
+            <Link href="/contact" className="studio-invitation-destination">
+              <span><small>02 / CONNECT</small><strong>Contact the studio</strong><span>Start a conversation.</span></span>
+              <span className="studio-invitation-arrow"><ArrowUpRight size={22} aria-hidden="true" /></span>
+            </Link>
+          </div>
+        </div>
+        <div className="studio-invitation-signature"><span>THE SM STUDIOS</span><span>ART · CULTURE · EXPRESSION</span></div>
       </section>
     </div>
   );
