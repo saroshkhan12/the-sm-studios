@@ -11,7 +11,7 @@ import "./collector.css";
 
 export const dynamic = "force-dynamic";
 
-type PageProps = { params: { slug: string } };
+type PageProps = { params: Promise<{ slug: string }> };
 
 async function findProduct(slug: string) {
   const products = await readEtsyProducts();
@@ -19,7 +19,7 @@ async function findProduct(slug: string) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const product = await findProduct(params.slug);
+  const product = await findProduct((await params).slug);
   if (!product) return { title: "Artwork not found | THE SM STUDIOS", robots: { index: false } };
   return {
     title: `${product.title} | THE SM STUDIOS`,
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function EtsyProductPage({ params }: PageProps) {
-  const product = await findProduct(params.slug);
+  const product = await findProduct((await params).slug);
   if (!product) notFound();
   const related = (await readEtsyProducts()).filter(item => item.id !== product.id && item.collection === product.collection && item.available && item.image).slice(0, 4);
 

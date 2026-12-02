@@ -19,7 +19,7 @@ const maximumAttempts = 8;
 
 function attemptKey(request: NextRequest, username: string) {
   const address =
-    request.ip ||
+    /* Next.js 16: request.ip removed */
     request.headers.get("x-real-ip") ||
     "unknown";
   return createHash("sha256")

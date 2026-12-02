@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   const v=body as {username?:unknown;fullName?:unknown;email?:unknown;password?:unknown};
   if(typeof v.username!=="string" || typeof v.fullName!=="string" || typeof v.email!=="string" || typeof v.password!=="string")
     return adminJson({error:"Complete all registration fields."},400);
-  const address=request.ip || request.headers.get("x-real-ip") || "unknown";
+  const address=request.headers.get("x-real-ip") || "unknown";
   const key=createHash("sha256").update(address).digest("hex"), now=Date.now();
   let bucket=attempts.get(key);
   if(!bucket || bucket.resetAt<=now){

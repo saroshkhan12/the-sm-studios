@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function ProtectedAdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const token = cookies().get(ADMIN_SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
   if (!(await getAdminSession(token))) redirect("/admin/login");
   return children;
 }
