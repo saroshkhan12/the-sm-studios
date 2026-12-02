@@ -26,8 +26,8 @@ function StaticMotionButton({
       {...props}
       disabled={disabled}
       whileHover={interactive ? { scale: 1.015 } : undefined}
-      whileTap={interactive ? { scale: 0.98 } : undefined}
-      transition={quickTransition}
+      whileTap={interactive ? { scale: 0.97 } : undefined}
+      transition={{ ...quickTransition, duration: 0.12 }}
     />
   );
 }
@@ -73,8 +73,8 @@ function MagneticMotionButton({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       whileHover={interactive ? { scale: 1.015 } : undefined}
-      whileTap={interactive ? { scale: 0.98 } : undefined}
-      transition={quickTransition}
+      whileTap={interactive ? { scale: 0.97 } : undefined}
+      transition={{ ...quickTransition, duration: 0.12 }}
     >
       {children}
     </m.button>

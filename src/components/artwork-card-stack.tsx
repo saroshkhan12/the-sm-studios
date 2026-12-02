@@ -67,7 +67,7 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
     if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.15) move(dx < 0 ? 1 : -1);
   }
   function save() {
-    try { setFavorites(toggleFavorite(product.id)); setNotice(""); }
+    try { const next = toggleFavorite(product.id); setFavorites(next); setNotice(next.includes(product.id) ? "Artwork saved to your wishlist." : "Artwork removed from your wishlist."); }
     catch (error) { setNotice(error instanceof Error ? error.message : "Could not save artwork."); }
   }
   function add() {
@@ -92,7 +92,7 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
       </div>
       <div className="artwork-stack-stage" role="region" aria-roledescription="carousel" aria-label="Product gallery" tabIndex={0}
         onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.key === "ArrowRight" || event.key === "ArrowLeft") { event.preventDefault(); move(event.key === "ArrowRight" ? 1 : -1); } }}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { gesture.current = null; }}
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { gesture.current = null; suppressClick.current = false; }} onLostPointerCapture={() => { gesture.current = null; }}
         onClickCapture={event => { if (suppressClick.current) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
       >
         <div className="artwork-stack-orbit artwork-stack-orbit-one" aria-hidden="true" />
@@ -104,7 +104,7 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
             data-position={offset} aria-hidden={!isActive} style={{
               transform: `translate3d(calc(var(--artwork-stack-offset) * ${offset}), ${Math.abs(offset) * 13}px, 0) rotate(${offset * 3.8}deg) scale(${isActive ? 1 : Math.max(.82, 1 - Math.abs(offset) * .065)})`,
               zIndex: 10 - Math.abs(offset), opacity: isActive ? 1 : Math.max(.22, .68 - Math.abs(offset) * .2),
-              transition: reduceMotion ? "none" : "transform 560ms cubic-bezier(.2,.75,.2,1), opacity 420ms ease",
+              transition: reduceMotion ? "none" : "transform 340ms cubic-bezier(.22,1,.36,1), opacity 220ms ease",
             }}>
             <div className="artwork-stack-image">
               <ArtworkImage key={item.image || item.id} product={item} active={isActive} />

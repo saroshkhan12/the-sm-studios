@@ -110,3 +110,17 @@ html[data-theme=light] .studio-os .os-chart-track>span{background:linear-gradien
 @media(max-width:900px){.studio-os,.studio-os.is-sidebar-collapsed{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}.studio-os .admin-side{position:static;min-height:0;max-height:none}.studio-os .admin-main{padding:8px 2px 20px}.studio-os .os-collapse{display:none!important}.studio-os .admin-side-brand{grid-template-columns:36px 1fr}.studio-os .admin-main-topline{grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:14px}.os-workspace-search{grid-column:1/-1;grid-row:2}.os-toolbar-actions{grid-column:2;grid-row:1}.studio-os .os-recent .os-art-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.studio-os.is-sidebar-collapsed .os-nav-label{display:block}.studio-os.is-sidebar-collapsed .admin-logout-button{font-size:12px}.studio-os .admin-side-nav button{min-height:44px}}
 @media(max-width:600px){.studio-os .os-overview{gap:14px}.studio-os .os-welcome h1{font-size:36px}.os-metric-grid{gap:8px}.os-metric{min-height:82px;padding:10px 8px;gap:8px}.os-metric-icon{width:33px;height:33px}.os-metric-icon svg{width:19px;height:19px}.os-metric strong{font-size:19px}.os-metric>div>span{font-size:11px}.studio-os .os-overview-panels{grid-template-columns:1fr;gap:12px}.studio-os .os-actions{grid-column:1;grid-row:1}.studio-os .os-activity{grid-column:1;grid-row:2}.studio-os .os-overview-panels>.admin-card{padding:12px}.studio-os .os-action-grid>*{grid-template-columns:24px minmax(0,1fr);gap:7px;min-height:74px;padding:9px}.studio-os .os-action-grid>*>svg:last-child{display:none}.studio-os .os-recent .os-art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.studio-os .os-panel-title button{min-height:44px}.os-sync-note{font-size:11px}}
 @media(max-width:360px){.os-metric{align-items:flex-start;flex-direction:column;gap:6px}.studio-os .os-action-grid>*{grid-template-columns:1fr}.studio-os .os-action-grid small{font-size:10px}.studio-os .os-welcome h1{font-size:32px}}
+
+/* Studio OS: constrain grid children instead of hiding overflow. */
+.studio-os .admin-main,.studio-os .admin-overview-view,.studio-os .os-overview-panels,.studio-os .os-overview-panels>.admin-card,.studio-os .os-action-grid,.studio-os .os-activity-overview,.studio-os .os-chart-column,.studio-os .os-chart-track{min-width:0;max-width:100%}
+.studio-os .os-overview-panels{display:grid;align-items:stretch}
+.studio-os .os-overview-panels>.admin-card{width:100%;height:auto;min-height:0;box-sizing:border-box;position:relative;overflow-wrap:anywhere}
+.studio-os .os-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+.studio-os .os-action-grid>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.studio-os .os-activity-chart{width:100%;min-width:0}
+.studio-os .os-panel-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.studio-os .os-panel-title button{min-height:44px;max-width:100%;white-space:normal}
+.studio-os .os-toolbar-actions{min-width:0;flex-wrap:wrap}
+.studio-os .os-workspace-search{min-width:0;width:100%}
+@media(max-width:700px){.studio-os .os-overview-panels{grid-template-columns:minmax(0,1fr)}.studio-os .os-actions{grid-column:1;grid-row:1}.studio-os .os-activity{grid-column:1;grid-row:2}.studio-os .os-action-grid>*{grid-template-columns:24px minmax(0,1fr)}}
+@media(max-width:360px){.studio-os .os-action-grid>*{grid-template-columns:minmax(0,1fr)}.studio-os .os-toolbar-actions{gap:4px}}

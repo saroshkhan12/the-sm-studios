@@ -71,8 +71,8 @@ export function ProductCard({ product }: { product: Product }) {
     <m.article
       className="product-card glass-surface glass-surface--interactive"
       data-cursor="VIEW"
-      initial={reduceMotion ? false : "hidden"}
-      whileInView={reduceMotion ? undefined : "visible"}
+      initial={false}
+      animate="visible"
       viewport={{ once: true, amount: 0.12 }}
       variants={reduceMotion ? undefined : staggerItem}
       whileHover={reduceMotion ? undefined : { y: -3 }}
@@ -100,7 +100,7 @@ export function ProductCard({ product }: { product: Product }) {
             fill
             sizes="(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 25vw"
             className="object-contain"
-            onLoad={() => setLoadedImage(product.image)}
+            onLoad={() => setLoadedImage(product.image ?? null)}
             onError={() => setImageFailed(true)}
           />
           </>

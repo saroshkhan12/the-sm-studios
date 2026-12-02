@@ -57,3 +57,16 @@ html[data-theme=light] .sm-motion[data-sm-motion=text-shimmer] .sm-motion-art sp
 .studio-filter-sheet[open]{animation:sm-sheet-enter .22s var(--sm-motion-ease)}
 @keyframes sm-sheet-enter{from{opacity:.5;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.studio-filter-sheet[open]{animation:none}.sm-motion[data-sm-motion=text-shimmer] .sm-motion-art span{background:none;color:var(--sm-motion-gold)}}
+
+/* SM INTERACTION: shared, state-driven feedback, no additional provider. */
+:root{--sm-press-scale:.97;--sm-hit-area:44px;--sm-focus-width:2px;--sm-gallery-duration:340ms;--sm-press-ease:cubic-bezier(.2,.8,.2,1)}
+:is(.studio-gallery-page,.studio-os,.header[data-public-header],.gallery-lightbox,.studio-filter-sheet) :is(button,a,input,select):focus-visible{outline:var(--sm-focus-width) solid var(--sm-motion-gold);outline-offset:3px}
+.studio-gallery-page :is(.studio-stack-expand,.studio-stack-icon,.studio-stack-bag,.studio-stack-primary,.artwork-stack-arrows button),.gallery-lightbox-toolbar button,.studio-filter-content button{min-height:var(--sm-hit-area)}
+.studio-gallery-page :is(.studio-stack-expand,.studio-stack-icon,.artwork-stack-arrows button),.gallery-lightbox-toolbar button{min-width:var(--sm-hit-area)}
+.studio-gallery-page :is(.studio-stack-primary,.studio-stack-bag,.studio-stack-icon,.artwork-stack-arrows button,.studio-mobile-filter),.studio-os .os-action-grid>*{transition:scale var(--sm-motion-fast) var(--sm-press-ease),box-shadow var(--sm-motion-standard) var(--sm-motion-ease)}
+.studio-gallery-page :is(.studio-stack-primary,.studio-stack-bag,.studio-stack-icon,.artwork-stack-arrows button,.studio-mobile-filter):active:not(:disabled),.studio-os .os-action-grid>*:active{scale:var(--sm-press-scale)}
+.studio-gallery-page .studio-stack-icon[aria-pressed=true]{color:var(--sm-motion-gold)}
+.studio-gallery-page .studio-stack-notice:not(:empty){color:inherit;border-inline-start:2px solid var(--sm-motion-gold);padding-inline-start:8px;overflow-wrap:anywhere}
+.studio-gallery-page .artwork-stack-stage{touch-action:pan-y pinch-zoom}
+@media(hover:hover) and (pointer:fine){.studio-gallery-page :is(.studio-stack-primary,.studio-stack-bag,.studio-stack-icon,.artwork-stack-arrows button):hover:not(:disabled),.studio-os .os-action-grid>*:hover{box-shadow:inset 0 1px 0 #e1c39a55,0 3px 12px #c6a47722}}
+@media(prefers-reduced-motion:reduce){.studio-gallery-page :is(.studio-stack-primary,.studio-stack-bag,.studio-stack-icon,.artwork-stack-arrows button,.studio-mobile-filter),.studio-os .os-action-grid>*{transition:none!important;scale:1!important}}
