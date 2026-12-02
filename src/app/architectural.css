@@ -210,3 +210,27 @@ main[data-public-main] .studio-editorial-products .product-card .product-info h3
  .architectural-home .studio-editorial-products .product-info h3{font-size:19px}
 }
 @media(max-width:360px){.architectural-home .architectural-hero .hero-pagination-dots{display:none}.architectural-home .architectural-hero .hero-buttons .btn{font-size:10px;letter-spacing:0}}
+
+/* SM PLATINUM — visible architectural finish, independent of legacy amber lighting. */
+:root{--arch-edge:#c4c9d045;--platinum-frame:linear-gradient(135deg,#777c85,#e5e7eb 14%,#a7adb7 36%,#c4c9d0 73%,#777c85);--hero-metal-edge:#c4c9d045}
+html[data-theme=light]{--arch-edge:#777c8545;--hero-metal-edge:#777c8555}
+.architectural-home .architectural-hero{--hero-light:#c4c9d0;background:radial-gradient(ellipse at 79% 34%,#a7adb728,transparent 51%),linear-gradient(120deg,#08090b 18%,#101114 55%,#24272d);color:var(--arch-ink)}
+html[data-theme=light] .architectural-home .architectural-hero{background:radial-gradient(ellipse at 78% 30%,#ffffff,transparent 52%),linear-gradient(125deg,#f4f3f0 15%,#e5e7eb 70%,#c4c9d0);color:var(--arch-ink)}
+.architectural-home .hero-architecture>span:not(.hero-architecture-floor){border-color:#a7adb73b;box-shadow:inset 0 0 0 1px #e5e7eb40,0 0 0 1px #c4c9d030,inset 16px 0 55px #0005;background:linear-gradient(90deg,#191b2066,transparent 42%,#e5e7eb14)}
+.architectural-home .hero-architecture>span:nth-child(2){background:radial-gradient(ellipse at 75% 65%,#c4c9d033,transparent 65%)}
+html[data-theme=light] .architectural-home .hero-architecture>span:not(.hero-architecture-floor){border-color:#a7adb766;background:linear-gradient(90deg,#a7adb722,#ffffff70);box-shadow:inset 0 0 0 1px #777c8533,inset 15px 0 30px #777c8520}
+.architectural-home .hero-architecture-floor{background:linear-gradient(180deg,transparent,#08090b60),repeating-linear-gradient(165deg,transparent 0 80px,#c4c9d014 81px 82px),radial-gradient(ellipse at 74% 0%,#c4c9d028,transparent 60%);border-color:var(--hero-metal-edge)}
+html[data-theme=light] .architectural-home .hero-architecture-floor{background:linear-gradient(0deg,#a7adb744,transparent);border-color:var(--hero-metal-edge)}
+.architectural-home .architectural-hero h1 em{color:#c7ae83}
+.architectural-home .architectural-hero .hero-copy>p{color:var(--arch-muted)}
+html[data-theme] main[data-public-main] .architectural-home .architectural-hero .hero-art{border-color:#a7adb7;background:var(--platinum-frame);box-shadow:0 24px 40px #0006,0 0 32px #c4c9d022,inset 0 0 0 2px #e5e7eb66}
+.architectural-home .architectural-hero .hero-art-inner{border-color:#e5e7eb;background:#f4f3f0}
+.architectural-home .architectural-hero .btn-light{background:#c7ae83;color:#101114;border-color:#e1d2b8;box-shadow:inset 0 1px 0 #fff6,0 7px 28px #0003}
+html[data-theme=light] .architectural-home .architectural-hero .btn-light{background:#181a1e;color:#fcfbf8;border-color:#181a1e}
+.architectural-home .architectural-hero .btn-light:hover{background:#e1d2b8;color:#101114}
+html[data-theme=light] .architectural-home .architectural-hero .btn-light:hover{background:#343a43;color:#fcfbf8}
+html[data-theme=light] .architectural-home .architectural-hero .studio-hero-experience{border-color:#777c8580}
+.architectural-home .home-collections-section{background:radial-gradient(ellipse at 50% 85%,#a7adb71d,transparent 60%),var(--arch-bg)}
+main[data-public-main] .studio-gallery-page .studio-product-stack{background:radial-gradient(ellipse at 50% 20%,#a7adb726,transparent 62%),var(--arch-bg)}
+footer.footer.glass-footer[data-public-footer]{background:radial-gradient(ellipse at 10% 0%,#c4c9d014,transparent 45%),#101114}
+html[data-theme=light] footer.footer.glass-footer[data-public-footer]{background:linear-gradient(135deg,#fcfbf8,#e5e7eb);color:#181a1e}
