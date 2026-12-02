@@ -38,7 +38,6 @@ import { useTheme } from "@/components/theme-provider";
 const navigation = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
-  { label: "Our Story", href: "/about" },
   { label: "Experience", href: "/experience" },
   { label: "Contact", href: "/contact" },
 ];
@@ -436,7 +435,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <m.div variants={staggerItem}>
             <h4>EXPLORE</h4>
             <Link href="/shop">All artwork</Link>
-            <Link href="/about">Our story</Link>
             <Link href="/experience">THE SM STUDIOS EXPERIENCE</Link>
           </m.div>
           <m.div variants={staggerItem}>
