@@ -19,7 +19,8 @@ const nextConfig = {
 
   async redirects() {
     return [
-      { source: "/about", destination: "/experience#story-origin", permanent: true },
+      { source: "/about", destination: "/experience", permanent: true },
+      { source: "/experience/quiet-garden", destination: "/experience", permanent: true },
       { source: "/account", destination: "/", permanent: true },
       { source: "/collections", destination: "/shop", permanent: true },
       ...["palestine-identity", "islamic-art", "arabic-calligraphy", "digital-artwork", "posters-prints", "apparel"].map(slug => ({

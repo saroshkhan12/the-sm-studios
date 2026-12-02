@@ -132,8 +132,8 @@ export default async function Home() {
               and connect people through art.
             </p>
             
-            <Link href="/experience#story-origin" className="manifesto-link">
-              GET TO KNOW THE STUDIO <ArrowUpRight size={17} />
+            <Link href="/experience" className="manifesto-link">
+              DISCOVER THE EXPERIENCE <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </ScrollReveal>
         </div>
