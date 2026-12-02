@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://smstudios.khansproduction.pk"),
   applicationName: "THE SM STUDIOS",
   manifest: "/manifest.webmanifest",
-  icons: { icon: [{ url: "/studio-icon.svg", type: "image/svg+xml" }, { url: "/studio-icon/192", sizes: "192x192", type: "image/png" }], apple: [{ url: "/studio-icon/180", sizes: "180x180", type: "image/png" }] },
+  icons: { icon: [{ url: "/studio-icon.svg", type: "image/svg+xml" }, { url: "/studio-icon-192.png", sizes: "192x192", type: "image/png" }], apple: [{ url: "/studio-icon-180.png", sizes: "180x180", type: "image/png" }] },
   appleWebApp: { capable: true, title: "SM Studios", statusBarStyle: "default" },
   openGraph: { type: "website", siteName: "THE SM STUDIOS", locale: "en_US" },
   title: "THE SM STUDIOS — From Activism to Art",
