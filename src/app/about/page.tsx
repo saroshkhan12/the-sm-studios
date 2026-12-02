@@ -5,6 +5,8 @@ import { ArrowDownRight, ArrowUpRight, Asterisk, Circle, Orbit, Sparkles } from 
 import { readEtsyProducts, type EtsyProduct } from "@/lib/etsy";
 import { ScrollReveal, StaggerItem, StaggerReveal } from "@/components/scroll-reveal";
 import { StoryNavigation } from "@/components/story-navigation";
+import { collections } from "@/data/catalog";
+import "./studio-story.css";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +62,7 @@ function ArtworkImage({
       sizes={sizes}
       priority={priority}
       className={className}
+      style={{ objectFit: "contain", objectPosition: "center" }}
     />
   );
 }
@@ -155,19 +158,13 @@ export default async function About() {
   ];
 
   return (
-    <div className="our-story-page">
+    <div className="our-story-page atelier-story">
       <section className="story-hero" id="story-origin">
         <div className="story-hero-inner">
           <ScrollReveal className="story-hero-copy" variant="slideInLeft">
-            <span className="eyebrow">OUR STORY — THE SM STUDIOS</span>
+            <span className="eyebrow">THE STORY BEHIND THE ART</span>
             <h1>
-              Every piece
-              <br />
-              tells a <em>story.</em>
-              <br />
-              Every design
-              <br />
-              carries <em>meaning.</em>
+              Every piece tells a <em>story.</em> Every design carries <em>meaning.</em>
             </h1>
             <p>
               We believe art is more than something you see. It&apos;s something
@@ -176,7 +173,7 @@ export default async function About() {
             <Link href="/shop" className="story-primary-link">
               EXPLORE OUR WORLD <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-            <span className="story-hero-index" aria-hidden="true">01 / THE STUDIO</span>
+            <span className="story-hero-index">FROM ACTIVISM TO ART — DESIGNS THAT SPEAK.</span>
           </ScrollReveal>
 
           <ScrollReveal className="story-hero-visual" variant="scaleIn">
@@ -365,12 +362,28 @@ export default async function About() {
         </section>
       </div>
 
+      <section className="atelier-collection-edit" aria-labelledby="atelier-collection-title">
+        <div className="atelier-section-heading"><span className="eyebrow">THE STUDIO COLLECTIONS</span><h2 id="atelier-collection-title">Find your <em>point of view.</em></h2></div>
+        <div className="atelier-collection-grid">
+          {collections.map(collection => {
+            const artwork = products.find(item => item.collection === collection.slug && item.image && item.available) ?? products.find(item => item.collection === collection.slug && item.image);
+            return <Link key={collection.slug} href={"/shop?collection=" + encodeURIComponent(collection.slug)} className="atelier-collection-tile">
+              {artwork && <div className="atelier-collection-image"><ArtworkImage product={artwork} className="atelier-collection-photo" sizes="(max-width: 600px) 44vw, (max-width: 1000px) 30vw, 360px" /></div>}
+              <div className="atelier-collection-caption"><span className="eyebrow">{collection.number}</span><h3>{collection.name}</h3><p>{collection.subtitle}</p><ArrowUpRight size={18} aria-hidden="true" /></div>
+            </Link>;
+          })}
+        </div>
+      </section>
+      <section className="atelier-beyond" aria-labelledby="atelier-beyond-title">
+        <div><span className="eyebrow">BEYOND THE GALLERY</span><h2 id="atelier-beyond-title">The Quiet <em>Garden.</em></h2><p>Discover another side of THE SM STUDIOS through our immersive experience.</p></div>
+        <Link href="/experience" className="story-text-link">DISCOVER THE EXPERIENCE <ArrowUpRight size={16} aria-hidden="true" /></Link>
+      </section>
       <section className="story-closing">
-        <ArtworkImage
+        <div className="atelier-closing-mount"><ArtworkImage
           product={closingArtwork}
           className="story-closing-image"
-          sizes="100vw"
-        />
+          sizes="(max-width: 600px) 90vw, 45vw"
+        /></div>
         <div className="story-closing-overlay" aria-hidden="true" />
         <ScrollReveal className="story-closing-copy">
           <span className="eyebrow">FIND YOUR POINT OF VIEW</span>
@@ -386,6 +399,7 @@ export default async function About() {
           <Link href="/shop" className="story-primary-link">
             EXPLORE THE COLLECTION <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
+          <a className="atelier-etsy-link" href="https://thesmstudios.etsy.com" target="_blank" rel="noopener noreferrer">Visit our Etsy shop <ArrowUpRight size={15} aria-hidden="true" /></a>
         </ScrollReveal>
       </section>
     </div>
