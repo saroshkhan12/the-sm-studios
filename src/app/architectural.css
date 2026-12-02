@@ -249,3 +249,8 @@ html[data-theme] .studio-invitation-editorial .studio-invitation-primary{backgro
 .studio-invitation-editorial a:focus-visible{outline:2px solid var(--inv-accent);outline-offset:4px}
 @media(prefers-reduced-motion:no-preference){.studio-invitation-destination,.studio-invitation-arrow{transition:transform .2s ease,border-color .2s ease}.studio-invitation-destination:hover{transform:translateY(-2px);border-color:var(--inv-accent)}.studio-invitation-destination:hover .studio-invitation-arrow{transform:rotate(8deg)}}
 @media(max-width:760px){.studio-invitation-inner{grid-template-columns:minmax(0,1fr);gap:24px}.studio-invitation-editorial:before{left:24%;top:-10%}html[data-theme] .studio-invitation-editorial h2{font-size:clamp(38px,9vw,52px);margin:14px 0}html[data-theme] .studio-invitation-editorial p{font-size:14px}.studio-invitation-signature{font-size:9px}}
+
+/* Discreet administrator shortcut, at the end of desktop header actions. */
+header.header.glass-header[data-public-header] .admin-login-icon{flex-shrink:0}
+@media(max-width:900px){header.header.glass-header[data-public-header] .admin-login-icon{display:none}}
+div.navigation-overlay[data-public-navigation] .navigation-overlay-utilities{grid-template-columns:repeat(2,minmax(0,1fr))}

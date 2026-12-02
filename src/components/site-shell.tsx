@@ -12,6 +12,7 @@ import {
   Menu,
   Search,
   ShoppingBag,
+  ShieldCheck,
   Moon,
   Sun,
   X,
@@ -40,7 +41,6 @@ const navigation = [
   { label: "Shop", href: "/shop" },
   { label: "Experience", href: "/experience" },
   { label: "Contact", href: "/contact" },
-  { label: "Admin Login", href: "/admin/login" },
 ];
 
 function NavigationLabel({ label }: { label: string }) {
@@ -305,6 +305,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </m.span>
             <span className="header-count">{cartCount}</span>
           </Link>
+          <Link href="/admin/login" className="icon-btn admin-login-icon" aria-label="Admin login" title="Admin login" data-cursor="ADMIN">
+            <ShieldCheck aria-hidden="true" />
+          </Link>
         </m.div>
       </header>
 
@@ -383,6 +386,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <button type="button" onClick={openSearch}><Search aria-hidden="true" />Search</button>
                 <Link href="/wishlist" onClick={() => setMenuOpen(false)}><Heart aria-hidden="true" />Saved ({favoritesCount})</Link>
                 <Link href="/cart" onClick={() => setMenuOpen(false)}><ShoppingBag aria-hidden="true" />Bag ({cartCount})</Link>
+                <Link href="/admin/login" onClick={() => setMenuOpen(false)} aria-label="Admin login" title="Admin login"><ShieldCheck aria-hidden="true" />Admin</Link>
               </div>
               <div className="navigation-overlay-aside">
                 <span className="eyebrow">ART · CULTURE · EXPRESSION</span>
