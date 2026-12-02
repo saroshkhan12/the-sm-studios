@@ -1,15 +1,15 @@
-.editorial-worlds{position:relative;overflow:hidden;padding:clamp(76px,9vw,132px) 0 clamp(82px,10vw,145px);color:#f7f4ee;background:#252421}
+.editorial-worlds{position:relative;overflow:hidden;padding:clamp(76px,9vw,132px) 0 clamp(82px,10vw,145px);color:#f4f3f0;background:#181a1e}
 .editorial-worlds:before{content:"";position:absolute;width:460px;height:460px;top:-270px;right:-150px;border:1px solid rgba(201,164,91,.2);border-radius:50%;box-shadow:0 0 0 38px rgba(201,164,91,.025),0 0 0 78px rgba(201,164,91,.02);pointer-events:none}
 .editorial-worlds-inner{position:relative;z-index:1;width:min(1440px,100%);margin:0 auto;padding:0 8%}
 .editorial-intro{display:flex;justify-content:space-between;align-items:end;gap:45px;margin-bottom:clamp(38px,5vw,68px)}
 .editorial-intro .eyebrow,.editorial-manifesto-copy .eyebrow{color:#c9a45b}
-.editorial-intro h2{margin:19px 0 0;color:#f7f4ee;font:clamp(48px,6.3vw,84px)/.9 "Cormorant Garamond",Georgia,serif;font-weight:400;letter-spacing:-2px}
+.editorial-intro h2{margin:19px 0 0;color:#f4f3f0;font:clamp(48px,6.3vw,84px)/.9 "Cormorant Garamond",Georgia,serif;font-weight:400;letter-spacing:-2px}
 .editorial-intro h2 em,.editorial-manifesto-copy h2 em{color:#d7b49f;font-weight:400}
-.editorial-intro>p{max-width:330px;margin:0 0 5px;color:rgba(247,244,238,.68);font-size:12px;line-height:2}
+.editorial-intro>p{max-width:330px;margin:0 0 5px;color:rgba(244, 243, 240,.68);font-size:12px;line-height:2}
 .editorial-collection-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(18px,2.3vw,32px)}
 .editorial-collection-item{min-width:0}
 .editorial-palestine{grid-column:span 7}.editorial-islamic{grid-column:span 5}.editorial-digital{grid-column:span 5}.editorial-apparel{grid-column:span 7}
-.editorial-collection-card{display:flex;height:100%;min-width:0;flex-direction:column;color:inherit;background:#302e2a;border:1px solid rgba(247,244,238,.1);transition:border-color .35s ease,transform .35s ease,box-shadow .35s ease}
+.editorial-collection-card{display:flex;height:100%;min-width:0;flex-direction:column;color:inherit;background:#302e2a;border:1px solid rgba(244, 243, 240,.1);transition:border-color .35s ease,transform .35s ease,box-shadow .35s ease}
 .editorial-collection-card:hover{border-color:rgba(201,164,91,.56);transform:translateY(-5px);box-shadow:0 22px 50px rgba(0,0,0,.2)}
 .editorial-collection-image{position:relative;min-height:300px;overflow:hidden;isolation:isolate;background:#51473e}
 .editorial-palestine .editorial-collection-image,.editorial-islamic .editorial-collection-image{min-height:clamp(370px,43vw,570px)}
@@ -19,10 +19,10 @@
 .editorial-image-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(15,14,13,.38),transparent 32%,transparent 54%,rgba(15,14,13,.62))}
 .editorial-number,.editorial-image-caption{position:absolute;z-index:1;color:#fffaf1;font-size:8px;font-weight:600;letter-spacing:1.8px}
 .editorial-number{top:23px;left:24px}.editorial-image-caption{bottom:23px;left:24px}
-.editorial-arrow{position:absolute;right:22px;bottom:18px;display:grid;width:42px;height:42px;place-items:center;color:#f7f4ee;border:1px solid rgba(255,255,255,.65);border-radius:50%;transition:color .3s ease,background .3s ease,transform .3s ease}
-.editorial-collection-card:hover .editorial-arrow{color:#252421;background:#d3b16b;border-color:#d3b16b;transform:rotate(45deg)}
+.editorial-arrow{position:absolute;right:22px;bottom:18px;display:grid;width:42px;height:42px;place-items:center;color:#f4f3f0;border:1px solid rgba(255,255,255,.65);border-radius:50%;transition:color .3s ease,background .3s ease,transform .3s ease}
+.editorial-collection-card:hover .editorial-arrow{color:#181a1e;background:#d3b16b;border-color:#d3b16b;transform:rotate(45deg)}
 .editorial-art-fallback{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
-.editorial-fallback-orbit{position:absolute;width:min(72%,360px);aspect-ratio:1;border:1px solid rgba(247,244,238,.45);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 54px rgba(255,255,255,.025),0 0 0 88px rgba(255,255,255,.02)}
+.editorial-fallback-orbit{position:absolute;width:min(72%,360px);aspect-ratio:1;border:1px solid rgba(244, 243, 240,.45);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 54px rgba(255,255,255,.025),0 0 0 88px rgba(255,255,255,.02)}
 .editorial-fallback-mark{position:relative;color:rgba(255,248,236,.88);font:clamp(76px,12vw,150px)/1 "Cormorant Garamond",Georgia,serif;text-shadow:0 8px 36px rgba(0,0,0,.16)}
 .editorial-palestine .editorial-collection-image,.editorial-palestine .editorial-art-fallback{background:radial-gradient(circle at 72% 25%,#8a6957 0,transparent 28%),linear-gradient(135deg,#273c32,#52634d 48%,#9a715c)}
 .editorial-islamic .editorial-collection-image,.editorial-islamic .editorial-art-fallback{background:radial-gradient(circle at 50% 30%,#a88d64 0,transparent 34%),linear-gradient(145deg,#293b35,#69715b 55%,#3a3930)}
@@ -30,12 +30,12 @@
 .editorial-apparel .editorial-collection-image,.editorial-apparel .editorial-art-fallback{background:radial-gradient(circle at 70% 25%,#b49b78,transparent 30%),linear-gradient(135deg,#8b8171,#d1c2aa 52%,#4a4b42)}
 .editorial-collection-copy{display:flex;flex:1;justify-content:space-between;align-items:end;gap:22px;padding:clamp(22px,3vw,36px)}
 .editorial-collection-copy .eyebrow{color:#c9a45b;font-size:8px}
-.editorial-collection-copy h3{margin:13px 0 12px;color:#f7f4ee;font:clamp(35px,4.3vw,57px)/.91 "Cormorant Garamond",Georgia,serif;font-weight:400;letter-spacing:-1px}
+.editorial-collection-copy h3{margin:13px 0 12px;color:#f4f3f0;font:clamp(35px,4.3vw,57px)/.91 "Cormorant Garamond",Georgia,serif;font-weight:400;letter-spacing:-1px}
 .editorial-collection-copy h3 em{color:#d7b49f;font-weight:400}
-.editorial-collection-copy p{max-width:440px;margin:0;color:rgba(247,244,238,.64);font-size:11px;line-height:1.9}
+.editorial-collection-copy p{max-width:440px;margin:0;color:rgba(244, 243, 240,.64);font-size:11px;line-height:1.9}
 .editorial-cta{display:inline-flex;flex:0 0 auto;align-items:center;gap:9px;padding-bottom:7px;color:#f0dfbd;border-bottom:1px solid rgba(201,164,91,.7);font-size:8px;font-weight:700;letter-spacing:1.1px;transition:gap .25s ease,color .25s ease}
 .editorial-collection-card:hover .editorial-cta{gap:15px;color:#fff}
-.editorial-manifesto{position:relative;overflow:hidden;padding:clamp(78px,10vw,145px) 8%;color:#f7f4ee;background:#171715}
+.editorial-manifesto{position:relative;overflow:hidden;padding:clamp(78px,10vw,145px) 8%;color:#f4f3f0;background:#171715}
 .editorial-manifesto:after{content:"";position:absolute;width:560px;height:560px;right:-260px;bottom:-390px;border:1px solid rgba(201,164,91,.24);border-radius:50%;box-shadow:0 0 0 35px rgba(201,164,91,.025),0 0 0 75px rgba(201,164,91,.02);pointer-events:none}
 .editorial-manifesto-inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:clamp(48px,8vw,120px);align-items:center;width:min(1280px,100%);margin:0 auto}
 .manifesto-artwork{position:relative;min-height:clamp(420px,48vw,620px);overflow:hidden;background:linear-gradient(145deg,#4c463c,#9a715c 52%,#293b35)}
@@ -43,15 +43,15 @@
 .manifesto-artwork:hover .manifesto-image{transform:scale(1.035)}
 .manifesto-artwork:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.16),transparent 38%,rgba(0,0,0,.52));pointer-events:none}
 .manifesto-artwork-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f7f0e7;background:radial-gradient(circle at 50% 35%,#a27b5f,transparent 28%),linear-gradient(145deg,#283b34,#665847 55%,#242421);font-family:"Cormorant Garamond",Georgia,serif}
-.manifesto-artwork-fallback:before{content:"";position:absolute;width:66%;aspect-ratio:1;border:1px solid rgba(247,244,238,.5);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 55px rgba(255,255,255,.02)}
+.manifesto-artwork-fallback:before{content:"";position:absolute;width:66%;aspect-ratio:1;border:1px solid rgba(244, 243, 240,.5);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 55px rgba(255,255,255,.02)}
 .manifesto-artwork-fallback span{z-index:1;font-size:clamp(55px,8vw,100px)}
 .manifesto-artwork-fallback strong{z-index:1;margin-top:-4px;font:700 9px "DM Sans",Arial,sans-serif;letter-spacing:5px}
 .manifesto-artwork-label,.manifesto-artwork-index{position:absolute;z-index:2;bottom:24px;color:#fffaf1;font-size:8px;letter-spacing:1.7px}
 .manifesto-artwork-label{left:25px}.manifesto-artwork-index{right:25px}
 .editorial-manifesto-copy{max-width:560px}
-.editorial-manifesto-copy h2{margin:25px 0 27px;color:#f7f4ee;font:clamp(48px,6vw,78px)/.9 "Cormorant Garamond",Georgia,serif;font-weight:400;letter-spacing:-1.8px}
+.editorial-manifesto-copy h2{margin:25px 0 27px;color:#f4f3f0;font:clamp(48px,6vw,78px)/.9 "Cormorant Garamond",Georgia,serif;font-weight:400;letter-spacing:-1.8px}
 .manifesto-rule{display:block;width:62px;height:1px;margin:0 0 25px;background:#c9a45b}
-.editorial-manifesto-copy>p{max-width:490px;color:rgba(247,244,238,.7);font-size:12px;line-height:2.05}
+.editorial-manifesto-copy>p{max-width:490px;color:rgba(244, 243, 240,.7);font-size:12px;line-height:2.05}
 .editorial-manifesto-copy .manifesto-signature{margin-top:25px;color:#d7b49f;font:italic 21px "Cormorant Garamond",Georgia,serif}
 .manifesto-link{display:inline-flex;align-items:center;gap:14px;margin-top:20px;padding:0 0 10px;color:#f3dfb8;border-bottom:1px solid #c9a45b;font-size:9px;font-weight:700;letter-spacing:1.4px;transition:gap .25s ease,color .25s ease}
 .manifesto-link:hover{gap:21px;color:#fff}
@@ -73,7 +73,7 @@
 .editorial-intro>p{max-width:390px;font-size:clamp(13px,1.1vw,15px);line-height:1.9}
 .editorial-collection-grid{column-gap:clamp(18px,2vw,30px);row-gap:clamp(30px,3.2vw,46px)}
 .editorial-collection-card{position:relative;overflow:hidden;background:#292824;border-color:rgba(245,239,226,.13);text-decoration:none}
-.editorial-collection-card:focus-visible{outline:2px solid #d7b46c;outline-offset:5px}
+.editorial-collection-card:focus-visible{outline:2px solid #e1d2b8;outline-offset:5px}
 .editorial-collection-image{min-height:clamp(330px,34vw,490px);background-color:#39352e}
 .editorial-palestine .editorial-collection-image,.editorial-islamic .editorial-collection-image{min-height:clamp(390px,42vw,590px)}
 .editorial-digital .editorial-collection-image,.editorial-apparel .editorial-collection-image{min-height:clamp(320px,33vw,455px)}
@@ -85,7 +85,7 @@
 .editorial-collection-copy{gap:clamp(18px,2.5vw,34px);padding:clamp(24px,3.2vw,42px)}
 .editorial-collection-copy .eyebrow{font-size:9px;letter-spacing:1.8px}
 .editorial-collection-copy h3{font-size:clamp(39px,4.5vw,64px);line-height:.94;letter-spacing:-1.6px}
-.editorial-collection-copy p{max-width:470px;font-size:clamp(12px,1.05vw,14px);line-height:1.9;color:rgba(247,244,238,.76)}
+.editorial-collection-copy p{max-width:470px;font-size:clamp(12px,1.05vw,14px);line-height:1.9;color:rgba(244, 243, 240,.76)}
 .editorial-cta{font-size:9px;letter-spacing:1.25px;white-space:nowrap}
 .editorial-manifesto{
   padding:clamp(92px,11vw,160px) clamp(22px,7.2vw,112px);
@@ -102,7 +102,7 @@
 .editorial-manifesto-copy{max-width:620px}
 .editorial-manifesto-copy .eyebrow{font-size:10px;letter-spacing:2.2px}
 .editorial-manifesto-copy h2{font-size:clamp(56px,6.2vw,88px);line-height:.9;letter-spacing:-2.5px;margin:28px 0 32px}
-.editorial-manifesto-copy>p{font-size:clamp(13px,1.1vw,15px);line-height:2.05;color:rgba(247,244,238,.78)}
+.editorial-manifesto-copy>p{font-size:clamp(13px,1.1vw,15px);line-height:2.05;color:rgba(244, 243, 240,.78)}
 .editorial-manifesto-copy .manifesto-signature{font-size:clamp(21px,2vw,26px);line-height:1.35}
 .manifesto-link{font-size:10px;letter-spacing:1.6px;margin-top:24px}
 @media(max-width:1050px){
