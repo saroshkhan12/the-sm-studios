@@ -28,6 +28,7 @@ export function ProductGallery({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
+  const thumbnailsRef = useRef<HTMLDivElement>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -41,6 +42,14 @@ export function ProductGallery({
   const reduceMotion = useReducedMotion();
   const availableImages = images.filter((src) => !failedImages.includes(src));
   const currentImage = availableImages[selected] || availableImages[0];
+  useEffect(() => {
+    const strip = thumbnailsRef.current;
+    const active = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (strip && active) {
+      const offset = active.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+      if (offset < 0 || offset + active.offsetWidth > strip.clientWidth) strip.scrollTo({ left: strip.scrollLeft + offset - (strip.clientWidth - active.offsetWidth) / 2, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }, [selected, currentImage, reduceMotion]);
 
   const handleSwipe = useCallback(
     (swipeDirection: "next" | "previous") => {
@@ -104,6 +113,7 @@ export function ProductGallery({
                 sizes="(max-width: 650px) calc(100vw - 40px), (max-width: 860px) calc(100vw - 56px), (max-width: 1480px) 52vw, 720px"
                 priority={selected === 0}
                 className="object-contain"
+                style={{ objectFit: "contain", objectPosition: "center" }}
                 onError={() => markFailed(currentImage)}
               />
             </m.div>
@@ -119,7 +129,9 @@ export function ProductGallery({
       </div>
 
       {availableImages.length > 1 && (
-        <div className="gallery-thumbnails" aria-label="Product images">
+        <div className="collector-thumbnail-panel">
+          <div className="collector-thumbnail-nav"><span aria-live="polite">Image {selected + 1} of {availableImages.length}</span><div><button type="button" aria-label="Previous product image" onClick={() => handleSwipe("previous")}><ChevronLeft size={18} aria-hidden="true" /></button><button type="button" aria-label="Next product image" onClick={() => handleSwipe("next")}><ChevronRight size={18} aria-hidden="true" /></button></div></div>
+          <div ref={thumbnailsRef} className="gallery-thumbnails" aria-label="Product images">
           {availableImages.map((src, index) => (
             <MotionButton
               key={src}
@@ -134,11 +146,12 @@ export function ProductGallery({
                 alt=""
                 fill
                 sizes="88px"
-                className="object-cover"
+                className="object-contain"
                 onError={() => markFailed(src)}
               />
             </MotionButton>
           ))}
+          </div>
         </div>
       )}
       <dialog ref={dialogRef} className="gallery-lightbox" aria-label={title + " enlarged images"} onClose={() => { setLightboxOpen(false); expandRef.current?.focus({ preventScroll: true }); }} onClick={(event) => { if (event.target === event.currentTarget) { const bounds = event.currentTarget.getBoundingClientRect(); if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialogRef.current?.close(); } }}>
