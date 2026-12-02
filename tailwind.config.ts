@@ -36,15 +36,15 @@ const config: Config = {
         input: "var(--input)",
         ring: "var(--ring)",
 
-        // Legacy brand utilities retain their names for compatibility.
-        ivory: "#f4f3f0",
-        beige: "#24272d",
-        ink: "#f4f3f0",
-        clay: "#c7ae83",
-        wine: "#343a43",
-        stone: "#b8bec7",
-        charcoal: "#101114",
-        graphite: "#191b20",
+        // Existing brand utilities are retained without visual changes.
+        ivory: "#F5F0E8",
+        beige: "#202020",
+        ink: "#F5F0E8",
+        clay: "#C6A477",
+        wine: "#762F3C",
+        stone: "#B8B3AD",
+        charcoal: "#111111",
+        graphite: "#171717",
       },
       fontFamily: {
         serif: ["Cormorant Garamond", "Georgia", "serif"],
