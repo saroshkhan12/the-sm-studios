@@ -110,18 +110,19 @@ export function ArtworkCardStack({ items, activeId, onSelect }: {
               <ArtworkImage key={item.image || item.id} product={item} active={isActive} />
               {isActive && <>
                 <span className="artwork-stack-index">{String(active + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
+                {count > 1 && <div className="studio-image-navigation"><button type="button" aria-label="Previous artwork in gallery" onClick={() => move(-1)}><ArrowLeft size={18} aria-hidden="true" /></button><button type="button" aria-label="Next artwork in gallery" onClick={() => move(1)}><ArrowRight size={18} aria-hidden="true" /></button></div>}
                 {item.image && <button ref={expandButton} type="button" className="studio-stack-expand" aria-label="Enlarge artwork image" onClick={() => { dialog.current?.showModal(); setExpanded(true); }}><Expand size={18} aria-hidden="true" /></button>}
               </>}
             </div>
             <div className="artwork-stack-copy">
               <span className="eyebrow">{collections.find(c => c.slug === item.collection)?.name ?? item.category}</span>
-              <h3>{item.title}</h3>
+              <h3><Link href={"/shop/" + encodeURIComponent(item.slug)} title={item.title}>{item.title}</Link></h3>
               <div className="studio-stack-price"><strong>{currencyLabel(item.price, item.currency)}</strong><span>{item.available ? "Available on Etsy" : "Currently unavailable"}</span></div>
               {isActive ? <>
                 <div className="studio-stack-actions">
-                  <Link className="studio-stack-primary" href={"/shop/" + encodeURIComponent(item.slug)}>VIEW ARTWORK <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                  <Link className="studio-stack-primary" href={"/shop/" + encodeURIComponent(item.slug)}>View artwork <ArrowUpRight size={16} aria-hidden="true" /></Link>
                   <button type="button" className="studio-stack-icon" aria-label={favorites.includes(item.id) ? "Remove " + item.title + " from wishlist" : "Add " + item.title + " to wishlist"} aria-pressed={favorites.includes(item.id)} onClick={save}><Heart size={19} fill={favorites.includes(item.id) ? "currentColor" : "none"} aria-hidden="true" /></button>
-                  <button type="button" className="studio-stack-bag" disabled={!item.available || cartIds.includes(item.id)} onClick={add}><ShoppingBag size={17} aria-hidden="true" />{cartIds.includes(item.id) ? "IN YOUR BAG" : "ADD TO BAG"}</button>
+                  <button type="button" className="studio-stack-bag" disabled={!item.available || cartIds.includes(item.id)} onClick={add}><ShoppingBag size={17} aria-hidden="true" />{cartIds.includes(item.id) ? "In your bag" : "Add to bag"}</button>
                 </div>
                 <p className="studio-stack-checkout">Purchase and fulfilment through Etsy.</p>
                 <p className="studio-stack-notice" role="status">{notice}</p>

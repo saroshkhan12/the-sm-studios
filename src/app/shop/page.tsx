@@ -281,10 +281,7 @@ function ShopGallery() {
             <option value="title">Alphabetical: A–Z</option>
           </select>
         </label>
-        <div className="studio-view-switch glass-filter-group" role="group" aria-label="Shop viewing mode">
-          <button type="button" aria-pressed={view === "gallery"} onClick={() => update({ view: "gallery" })}><Layers size={17} aria-hidden="true" /> Gallery</button>
-          <button type="button" aria-pressed={view === "grid"} onClick={() => update({ view: "grid" })}><LayoutGrid size={17} aria-hidden="true" /> Grid</button>
-        </div>
+
       </div>
       <dialog ref={filtersDialog} className="studio-filter-sheet" aria-labelledby="studio-filter-title" onClose={()=>{setSheetOpen(false);filtersButton.current?.focus({preventScroll:true});}} onClick={event=>{if(event.target===event.currentTarget)filtersDialog.current?.close();}}>
         <div className="studio-filter-content"><div className="studio-filter-heading"><h2 id="studio-filter-title">Refine your gallery</h2><button type="button" aria-label="Close filters" onClick={()=>filtersDialog.current?.close()}><X size={22} aria-hidden="true"/></button></div>
@@ -297,12 +294,17 @@ function ShopGallery() {
       {selectedCollection && <p className="studio-collection-note">{selectedCollection.subtitle}</p>}
       {mixedCurrencies && sort.startsWith("price-") && <p className="studio-collection-note">Prices sorted within each currency.</p>}
 
+      <div className="studio-discovery-summary">
       {!loading && !error && products.length > 0 && (
         <p className="results-count" role="status" aria-live="polite">
-          Showing {filtered.length} of {products.length}{" "}
-          {products.length === 1 ? "product" : "products"}
+          {filtered.length === products.length ? `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}` : `${filtered.length} of ${products.length} pieces`}
         </p>
       )}
+        <div className="studio-view-switch glass-filter-group" role="group" aria-label="Shop viewing mode">
+          <button type="button" aria-pressed={view === "gallery"} onClick={() => update({ view: "gallery" })}><Layers size={17} aria-hidden="true" /> Gallery</button>
+          <button type="button" aria-pressed={view === "grid"} onClick={() => update({ view: "grid" })}><LayoutGrid size={17} aria-hidden="true" /> Grid</button>
+        </div>
+      </div>
 
       {error ? (
         <ScrollReveal className="empty-catalog" role="alert">
