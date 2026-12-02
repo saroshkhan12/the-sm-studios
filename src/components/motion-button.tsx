@@ -3,6 +3,7 @@
 import {
   m,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   type HTMLMotionProps,
 } from "framer-motion";
@@ -17,15 +18,16 @@ function StaticMotionButton({
   disabled,
   ...props
 }: Omit<MotionButtonProps, "magnetic">) {
-  const interactive = !disabled;
+  const reduced = useReducedMotion();
+  const interactive = !disabled && !reduced;
 
   return (
     <m.button
       {...props}
       disabled={disabled}
       whileHover={interactive ? { scale: 1.015 } : undefined}
-      whileTap={interactive ? { scale: 0.98 } : undefined}
-      transition={quickTransition}
+      whileTap={interactive ? { scale: 0.97 } : undefined}
+      transition={{ ...quickTransition, duration: 0.12 }}
     />
   );
 }
@@ -38,7 +40,8 @@ function MagneticMotionButton({
   onPointerLeave,
   ...props
 }: Omit<MotionButtonProps, "magnetic">) {
-  const interactive = !disabled;
+  const reduced = useReducedMotion();
+  const interactive = !disabled && !reduced;
   const offsetX = useMotionValue(0);
   const offsetY = useMotionValue(0);
   const x = useSpring(offsetX, { stiffness: 260, damping: 20, mass: 0.25 });
@@ -70,8 +73,8 @@ function MagneticMotionButton({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       whileHover={interactive ? { scale: 1.015 } : undefined}
-      whileTap={interactive ? { scale: 0.98 } : undefined}
-      transition={quickTransition}
+      whileTap={interactive ? { scale: 0.97 } : undefined}
+      transition={{ ...quickTransition, duration: 0.12 }}
     >
       {children}
     </m.button>

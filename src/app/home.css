@@ -377,3 +377,31 @@
   .home-collections-section .collection-card:hover,
   .home-collection-grid .collection-card:hover .collection-art-image { transform: none; }
 }
+
+/* Editorial bridge between the storefront and the immersive studio. */
+.studio-experience-feature {
+  display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);
+  max-width:1600px; margin:clamp(44px,7vw,104px) auto; width:calc(100% - clamp(32px,12vw,180px));
+  overflow:hidden; isolation:isolate; background:#111514; color:#f1eae0;
+  border:1px solid rgba(202,177,141,.24); box-shadow:0 28px 64px rgba(0,0,0,.18);
+}
+.studio-experience-visual { min-height:clamp(330px,38vw,560px); position:relative; isolation:isolate; overflow:hidden; background:#05070a; }
+.studio-experience-image { object-fit:cover; }
+.studio-experience-index { position:absolute; bottom:20px; left:20px; padding:10px 13px; color:#f0e8dd; border:1px solid #ffffff38; background:#101313d9; font-size:10px; letter-spacing:.12em; }
+.studio-experience-copy { min-width:0; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; padding:clamp(26px,5vw,72px); border-left:1px solid #ffffff14; background:linear-gradient(145deg,#252724,#111514 65%); }
+.studio-experience-kicker { font-size:10px; letter-spacing:.16em; color:#d6ba95; }
+.studio-experience-copy h2 { font:400 clamp(40px,5vw,72px)/.98 "Cormorant Garamond",Georgia,serif; letter-spacing:-.035em; margin:20px 0; text-wrap:balance; }
+.studio-experience-copy h2 em { color:#d6ba95; font-weight:400; }
+.studio-experience-copy p { font-size:14px; line-height:1.8; max-width:38ch; color:#c9c8bf; margin:0 0 26px; }
+.studio-experience-link { display:inline-flex; align-items:center; gap:12px; min-height:44px; padding:12px 16px; border:1px solid #d6ba9570; border-radius:999px; background:linear-gradient(145deg,#ffffff17,#ffffff05); color:#f3e8d7; font-size:10px; font-weight:600; letter-spacing:.09em; }
+.studio-experience-link:hover { background:#d6ba95; color:#171819; }
+.studio-experience-secondary { display:inline-flex; align-items:center; min-height:44px; margin-top:6px; color:#dfc7a9; font-size:12px; text-decoration:underline; text-underline-offset:4px; }
+.studio-experience-feature a:focus-visible { outline:2px solid #f3d5ab; outline-offset:4px; }
+@media(max-width:700px) {
+  .studio-experience-feature { grid-template-columns:1fr; }
+  .studio-experience-visual { min-height:clamp(230px,65vw,360px); }
+  .studio-experience-copy { border-left:0; border-top:1px solid #ffffff14; }
+}
+.home-collections-description p { font-size:13px; line-height:1.7; }
+.home-collection-grid .collection-meta p { font-size:12px; line-height:1.6; }
+@media(max-width:380px) { .home-collection-grid .collection-meta p { font-size:11px; } }

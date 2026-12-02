@@ -12,6 +12,7 @@ import {
   Menu,
   Search,
   ShoppingBag,
+  ShieldCheck,
   Moon,
   Sun,
   X,
@@ -36,9 +37,8 @@ import { CustomCursor } from "@/components/custom-cursor";
 import { useTheme } from "@/components/theme-provider";
 
 const navigation = [
+  { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
-  { label: "Collections", href: "/collections" },
-  { label: "Our Story", href: "/about" },
   { label: "Experience", href: "/experience" },
   { label: "Contact", href: "/contact" },
 ];
@@ -59,7 +59,23 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   const [favoritesCount, setFavoritesCount] = useState(0);
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
+  const isAdminRoute = pathname.startsWith("/admin");
+  const isImmersiveRoute = pathname === "/experience";
+  const [isScrolled, setIsScrolled] = useState(false);
   const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (isAdminRoute || isImmersiveRoute) return;
+
+    const updateScrollState = () => {
+      const next = window.scrollY > 24;
+      setIsScrolled((current) => (current === next ? current : next));
+    };
+
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, [isAdminRoute, isImmersiveRoute]);
   const menuOverlayRef = useRef<HTMLDivElement>(null);
   const previousMenuFocus = useRef<HTMLElement | null>(null);
 
@@ -87,6 +103,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setMenuOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -132,6 +149,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   }, [menuOpen]);
 
   useEffect(() => {
+    if (isImmersiveRoute) return;
     function handleQuickSearch(event: KeyboardEvent) {
       const target = event.target;
       const typing =
@@ -151,17 +169,21 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     }
     document.addEventListener("keydown", handleQuickSearch);
     return () => document.removeEventListener("keydown", handleQuickSearch);
-  }, [menuOpen]);
+  }, [menuOpen, isImmersiveRoute]);
+
+  if (isImmersiveRoute) return <main className="studio-immersive-shell">{children}</main>;
+
+  if (isAdminRoute) return <main className="studio-os-root">{children}</main>;
 
   return (
     <>
-      <div className="announcement">
+      <div className="announcement" data-public-announcement={!isAdminRoute ? "true" : undefined}>
         <span>FREE SHIPPING ON ORDERS OVER $50</span>
         <span className="announcement-separator" aria-hidden="true">✦</span>
         <span>ART FOR A MORE INSPIRED LIFE</span>
       </div>
 
-      <header className="header glass-header" id="site-top">
+      <header className={`header glass-header${!isAdminRoute && isScrolled ? " is-scrolled" : ""}`} data-public-header={!isAdminRoute ? "true" : undefined} id="site-top">
         <MotionButton
           type="button"
           className="icon-btn mobile-menu"
@@ -199,14 +221,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           {navigation.map((item) => (
             (() => {
               const active =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
-              const homeShopHighlight = pathname === "/" && item.href === "/shop";
+                pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`glass-nav-link${active || homeShopHighlight ? " active" : ""}`}
+                  className={`glass-nav-link${active ? " active" : ""}`}
                   aria-current={active ? "page" : undefined}
+                  aria-label={item.label}
                   data-cursor="OPEN"
                 >
                   <NavigationLabel label={item.label} />
@@ -246,7 +268,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               toggleTheme({ x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 });
             }}
           >
-            {theme === "dark" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+            <span className="theme-switch-track" aria-hidden="true"><span className="theme-switch-thumb" /><Sun /><Moon /></span>
           </MotionButton>
           <MotionButton
             type="button"
@@ -283,6 +305,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </m.span>
             <span className="header-count">{cartCount}</span>
           </Link>
+          <Link href="/admin/login" className="icon-btn admin-login-icon" aria-label="Admin login" title="Admin login" data-cursor="ADMIN">
+            <ShieldCheck aria-hidden="true" />
+          </Link>
         </m.div>
       </header>
 
@@ -292,7 +317,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             id="site-navigation-overlay"
             ref={menuOverlayRef}
             key="site-navigation-overlay"
-            className="navigation-overlay glass-navigation"
+            className="navigation-overlay glass-navigation" data-public-navigation={!isAdminRoute ? "true" : undefined}
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
@@ -335,7 +360,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               >
                 {navigation.map((item, index) => {
                   const active =
-                    pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    pathname === item.href || (item.href !== "/" && pathname.startsWith(`${item.href}/`));
                   return (
                     <m.div key={item.href} variants={reduceMotion ? undefined : staggerItem}>
                       <Link
@@ -349,28 +374,21 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                         <span className="navigation-overlay-number">
                           {String(index + 1).padStart(2, "0")}
                         </span>
-                        <span className="navigation-overlay-label" aria-hidden="true">
-                          {Array.from(item.label).map((character, characterIndex) => (
-                            <m.span
-                              key={`${character}-${characterIndex}`}
-                              initial={reduceMotion ? false : { y: "115%" }}
-                              animate={{ y: "0%" }}
-                              transition={{
-                                duration: reduceMotion ? 0 : 0.38,
-                                delay: reduceMotion ? 0 : index * 0.05 + characterIndex * 0.014,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
-                            >
-                              {character === " " ? "\u00a0" : character}
-                            </m.span>
-                          ))}
-                        </span>
+                        <span className="navigation-overlay-label" aria-hidden="true">{item.label}</span>
                         <ArrowUpRight aria-hidden="true" />
                       </Link>
                     </m.div>
                   );
                 })}
               </m.nav>
+              <div className="navigation-overlay-side">
+              <div className="navigation-overlay-admin">
+                <Link href="/admin/login" onClick={() => setMenuOpen(false)} className="studio-admin-access">
+                  <span className="studio-admin-emblem"><ShieldCheck aria-hidden="true" /></span>
+                  <span className="studio-admin-copy"><small>STUDIO ACCESS</small><strong>Admin Login</strong><span>Authorized personnel only</span></span>
+                  <ArrowUpRight className="studio-admin-arrow" aria-hidden="true" />
+                </Link>
+              </div>
               <div className="navigation-overlay-aside">
                 <span className="eyebrow">ART · CULTURE · EXPRESSION</span>
                 <p>Meaningful artwork, expressive designs and original creative pieces.</p>
@@ -380,31 +398,32 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   rel="noopener noreferrer"
                   data-cursor="ETSY"
                 >
-                  SHOP ON ETSY <ArrowUpRight size={15} />
+                  SHOP ON ETSY <ArrowUpRight size={15} aria-hidden="true" />
                 </a>
+              </div>
               </div>
             </div>
           </m.div>
         )}
       </AnimatePresence>
 
-      <SearchOverlay open={searchOpen} onClose={closeSearch} />
+      <SearchOverlay open={searchOpen} onClose={closeSearch} publicSite={!isAdminRoute} />
 
-      <main>
+      <main data-public-main={!isAdminRoute ? "true" : undefined}>
         <PageTransition>{children}</PageTransition>
       </main>
 
       <m.footer
-        className="footer glass-footer"
-        initial="hidden"
-        whileInView={reduceMotion ? undefined : "visible"}
+        className={`footer glass-footer${pathname === "/shop" ? " studio-shop-footer" : ""}`} data-public-footer={!isAdminRoute ? "true" : undefined}
+        initial={false}
+        animate="visible"
         viewport={{ once: true, amount: 0.08 }}
         variants={fadeUp}
       >
         <m.div
           className="footer-top"
-          initial="hidden"
-          whileInView={reduceMotion ? undefined : "visible"}
+          initial={false}
+          animate="visible"
           viewport={{ once: true, amount: 0.1 }}
           variants={staggerContainer}
         >
@@ -427,9 +446,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <m.div variants={staggerItem}>
             <h4>EXPLORE</h4>
             <Link href="/shop">All artwork</Link>
-            <Link href="/collections">Collections</Link>
-            <Link href="/about">Our story</Link>
-            <Link href="/experience">Immersive experience</Link>
+            <Link href="/experience">THE SM STUDIOS EXPERIENCE</Link>
           </m.div>
           <m.div variants={staggerItem}>
             <h4>CUSTOMER CARE</h4>
@@ -440,7 +457,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </m.div>
           <m.div variants={staggerItem}>
             <h4>ART &amp; EXPRESSION</h4>
-            <Link href="/collections">Explore collections</Link>
+            <Link href="/shop?collection=palestine-identity">Art &amp; identity</Link>
             <Link href="/wishlist">Saved artwork</Link>
           </m.div>
         </m.div>

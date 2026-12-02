@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, MoveUpRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, MoveUpRight, Pause, Play } from "lucide-react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useSwipeNavigation } from "@/hooks/use-swipe-navigation";
@@ -25,10 +25,10 @@ export type HeroSlide = {
 const fallbackSlide: HeroSlide = {
   id: "studio",
   eyebrow: "INDEPENDENT CREATIVE STUDIO",
-  firstLine: "Art that",
-  firstAccent: "speaks.",
-  secondLine: "Design that",
-  secondAccent: "connects.",
+  firstLine: "From activism to art —",
+  firstAccent: "",
+  secondLine: "",
+  secondAccent: "designs that speak.",
   description:
     "Meaningful artwork, expressive designs, and creative pieces inspired by culture, identity, and imagination.",
   alt: "",
@@ -40,6 +40,8 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const reduceMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoplayPaused, setAutoplayPaused] = useState(false);
+  const [pointerInside, setPointerInside] = useState(false);
+  const shouldPauseAutoplay = autoplayPaused || pointerInside;
   const availableSlides = slides.length ? slides : [fallbackSlide];
   const slideCount = availableSlides.length;
   const slide = availableSlides[activeIndex] ?? availableSlides[0];
@@ -49,14 +51,14 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   };
 
   useEffect(() => {
-    if (reduceMotion !== false || autoplayPaused || slideCount < 2) return;
+    if (reduceMotion !== false || shouldPauseAutoplay || slideCount < 2) return;
 
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % slideCount);
     }, 7500);
 
     return () => window.clearInterval(timer);
-  }, [autoplayPaused, reduceMotion, slideCount]);
+  }, [shouldPauseAutoplay, reduceMotion, slideCount]);
 
   function showSlide(index: number) {
     setAutoplayPaused(true);
@@ -69,14 +71,19 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
 
   return (
     <section
-      className="hero"
+      className="hero architectural-hero"
       aria-label="Featured artwork"
       aria-roledescription="carousel"
       tabIndex={0}
       {...swipeHandlers}
-      onPointerEnter={() => setAutoplayPaused(true)}
-      onFocusCapture={() => setAutoplayPaused(true)}
+      data-autoplay-paused={shouldPauseAutoplay ? "true" : "false"}
+      onPointerEnter={(event) => { if (event.pointerType !== "touch") setPointerInside(true); }}
+      onPointerLeave={() => setPointerInside(false)}
+      onFocusCapture={(event) => {
+        if (!(event.target instanceof HTMLElement) || !event.target.closest("[data-rotation-control]")) setAutoplayPaused(true);
+      }}
     >
+      <div className="hero-architecture" aria-hidden="true"><span /><span /><span /><span className="hero-architecture-floor" /></div>
       <AnimatePresence mode="wait" initial={false}>
         <m.div
           key={`copy-${slide.id}`}
@@ -93,11 +100,11 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           <span className="eyebrow light">{slide.eyebrow}</span>
           <h1>
             <span>
-              {slide.firstLine} <em>{slide.firstAccent}</em>
+              {slide.firstLine}{slide.firstAccent && <> <em>{slide.firstAccent}</em></>}
             </span>
             <br />
             <span>
-              {slide.secondLine} <em>{slide.secondAccent}</em>
+              {slide.secondLine}{slide.secondLine && slide.secondAccent ? " " : ""}<em>{slide.secondAccent}</em>
             </span>
           </h1>
           <p>{slide.description}</p>
@@ -107,10 +114,10 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
               href={slide.href}
               data-cursor="SHOP"
             >
-              EXPLORE THE COLLECTION <MoveUpRight size={16} aria-hidden="true" />
+              Explore the Gallery <MoveUpRight size={16} aria-hidden="true" />
             </MagneticLink>
-            <Link className="text-link light-link" href="/about">
-              OUR CREATIVE STORY <MoveUpRight size={15} aria-hidden="true" />
+            <Link className="btn btn-outline-light studio-hero-experience" href="/experience">
+              Enter the Experience <MoveUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
         </m.div>
@@ -160,6 +167,16 @@ export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
           </div>
         </div>
         <div className="hero-controls" role="group" aria-label="Slide controls">
+          {slideCount > 1 && !reduceMotion && (
+            <button
+              type="button"
+              data-rotation-control
+              aria-label={autoplayPaused ? "Start slide rotation" : "Stop slide rotation"}
+              onClick={() => setAutoplayPaused((paused) => !paused)}
+            >
+              {autoplayPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+            </button>
+          )}
           <button
             type="button"
             aria-label="Previous slide"

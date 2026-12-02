@@ -36,14 +36,14 @@ p {
   min-height: 28px;
   height: auto;
   padding: 6px 40px;
-  background: #43181F;
-  color: var(--ivory);
+  background: #702F39;
+  color: #F7F3EC;
   font-size: 8px;
   letter-spacing: 1.7px;
 }
 
 .announcement span {
-  color: var(--accent-gold);
+  color: #E1C69D;
 }
 
 .header {
@@ -3057,8 +3057,8 @@ select:focus-visible {
   justify-content: center;
   gap: 12px;
   padding: 0 16px;
-  background: #481a22;
-  color: var(--ivory);
+  background: #702F39;
+  color: #F7F3EC;
   font-size: 9px;
   letter-spacing: 1.5px;
   line-height: 1.2;
@@ -6832,11 +6832,11 @@ html[data-theme="light"] .glass-surface :is(input, textarea, select) {
 
 html[data-theme="light"] .announcement {
   background: #702F39;
-  color: #F5F0E8;
+  color: #F7F3EC;
 }
 
 html[data-theme="light"] .announcement span {
-  color: #E7C99B;
+  color: #E1C69D;
 }
 
 
@@ -7991,11 +7991,11 @@ html[data-theme="light"] .navigation-overlay-links a.active {
 
 /* Warm, restrained announcement and footer contrast */
 html[data-theme="light"] .announcement {
-  background: #71333D;
-  color: #FFF9F0;
+  background: #702F39;
+  color: #F7F3EC;
 }
 html[data-theme="light"] .announcement span {
-  color: #F0D8A8;
+  color: #E1C69D;
 }
 html[data-theme="light"] .footer.glass-footer,
 html[data-theme="light"] .footer {

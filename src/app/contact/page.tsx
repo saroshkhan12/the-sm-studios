@@ -3,6 +3,7 @@
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { staggerContainer, staggerItem } from "@/animations/variants";
+import { LoadingIndicator } from "@/components/sm-motion";
 import { MotionButton } from "@/components/motion-button";
 import { ScrollReveal } from "@/components/scroll-reveal";
 
@@ -85,7 +86,7 @@ export default function Contact() {
         </div>
         <m.div variants={reduceMotion ? undefined : staggerItem}>
           <MotionButton type="submit" className="btn btn-dark" disabled={status === "sending"}>
-            {status === "sending" ? "SENDING..." : "SEND YOUR MESSAGE"}
+            {status === "sending" && <LoadingIndicator variant="spinner-arc" size="small" label="Sending message" decorative />}{status === "sending" ? "SENDING..." : "SEND YOUR MESSAGE"}
           </MotionButton>
         </m.div>
         <AnimatePresence initial={false}>

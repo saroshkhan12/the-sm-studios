@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { Heart } from "lucide-react";
+import { Heart, ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   addToCart,
@@ -75,10 +75,10 @@ export function ProductPurchaseActions({
             if (!available) event.preventDefault();
           }}
         >
-          {available ? "BUY ON ETSY " : "UNAVAILABLE ON ETSY"}
+          {available ? "Buy on Etsy" : "Unavailable on Etsy"} {available && <ArrowUpRight size={17} aria-hidden="true" />}
         </m.a>
         <MotionButton type="button" className="btn btn-outline-dark" onClick={addSelection} disabled={!available}>
-          SAVE TO YOUR SELECTION
+          <ShoppingBag size={16} aria-hidden="true" /> Save to bag
         </MotionButton>
         <MotionButton
           type="button"
@@ -88,7 +88,7 @@ export function ProductPurchaseActions({
           onClick={onToggleFavorite}
         >
           <Heart size={17} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
-          <span>{saved ? "SAVED TO WISHLIST" : "ADD TO WISHLIST"}</span>
+          <span>{saved ? "Saved" : "Wishlist"}</span>
         </MotionButton>
       </div>
       {favoriteError && <p className="storage-error product-wishlist-error" role="status">{favoriteError}</p>}

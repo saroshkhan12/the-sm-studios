@@ -22,7 +22,7 @@ export function CollectionCard({
 }) {
   return (
     <Link
-      href={`/collections/${item.slug}`}
+      href={`/shop?collection=${encodeURIComponent(item.slug)}`}
       className={`collection-card glass-surface glass-surface--interactive tone-${item.tone} card-${index}`}
     >
       <div

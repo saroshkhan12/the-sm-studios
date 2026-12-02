@@ -1,4 +1,5 @@
 "use client";
+import { LoadingIndicator } from "@/components/sm-motion";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import {
 } from "framer-motion";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { currencyLabel, type Product } from "@/data/catalog";
+import { collections, currencyLabel, type Product } from "@/data/catalog";
 import { MotionButton } from "@/components/motion-button";
 
 type SearchProduct = Product & {
@@ -22,13 +23,15 @@ type SearchProduct = Product & {
 export function SearchOverlay({
   open,
   onClose,
+  publicSite,
 }: {
   open: boolean;
   onClose: () => void;
+  publicSite: boolean;
 }) {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
   const loaded = useRef(false);
@@ -46,7 +49,11 @@ export function SearchOverlay({
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    inputRef.current?.focus();
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      overlayRef.current?.querySelector<HTMLElement>(".search-close")?.focus({ preventScroll: true });
+    } else {
+      inputRef.current?.focus({ preventScroll: true });
+    }
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -177,6 +184,7 @@ export function SearchOverlay({
       {open && (
         <m.div
           className="search-overlay-backdrop"
+          data-public-search={publicSite ? "true" : undefined}
           key="catalog-search"
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -199,8 +207,8 @@ export function SearchOverlay({
           >
             <header className="search-overlay-header">
               <div>
-                <span className="eyebrow">THE SM STUDIOS · ETSY CATALOG</span>
-                <h2 id="catalog-search-title">Find a piece that <em>speaks.</em></h2>
+                <span className="eyebrow">THE SM STUDIOS · DISCOVER</span>
+                <h2 id="catalog-search-title">Find your <em>next piece.</em></h2>
               </div>
               <MotionButton
                 type="button"
@@ -229,7 +237,7 @@ export function SearchOverlay({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={handleSearchKeyDown}
-                placeholder="Search artwork, words or categories..."
+                placeholder="Search the gallery…"
               />
               {query && (
                 <MotionButton
@@ -245,7 +253,7 @@ export function SearchOverlay({
 
             {loading ? (
               <div className="search-overlay-loading" role="status" aria-live="polite">
-                <span className="search-spinner" aria-hidden="true" />
+                <LoadingIndicator variant="bouncing-dots" size="small" label="Loading search results" decorative />
                 Loading the Etsy collection…
               </div>
             ) : error ? (
@@ -285,7 +293,7 @@ export function SearchOverlay({
                             alt=""
                             fill
                             sizes="64px"
-                            className="object-cover"
+                            className="object-contain"
                           />
                         ) : (
                           <span className="product-placeholder" aria-hidden="true">SM</span>
@@ -310,7 +318,15 @@ export function SearchOverlay({
               )
             ) : (
               <div className="search-suggestions">
-                <span className="eyebrow">SUGGESTED FROM THE CATALOG</span>
+                <span className="eyebrow">EXPLORE COLLECTIONS</span>
+                <div className="search-collection-grid">
+                  {collections.map((collection) => (
+                    <Link key={collection.slug} href={`/shop?collection=${collection.slug}`} onClick={onClose} className="search-collection-link">
+                      <span>{collection.name}</span><ArrowUpRight size={15} aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
+                {suggestions.length > 0 && <span className="eyebrow search-suggestion-heading">FROM THE CATALOG</span>}
                 <div>
                   {suggestions.map((suggestion) => (
                     <MotionButton
@@ -332,9 +348,12 @@ export function SearchOverlay({
             )}
 
             <footer className="search-overlay-footer">
+              <Link className="search-browse-all" href="/shop" onClick={onClose}>Explore all artwork <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              <div className="search-keyboard-hints">
               <span><kbd>↑</kbd><kbd>↓</kbd> NAVIGATE</span>
               <span><kbd>ENTER</kbd> OPEN</span>
               <span><kbd>ESC</kbd> CLOSE</span>
+              </div>
             </footer>
           </m.section>
         </m.div>

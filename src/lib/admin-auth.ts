@@ -339,7 +339,7 @@ export async function removeAdminAccount(token: string, username: string) {
 export async function reviewAdminAccount(token: string, username: string, decision: "approve" | "reject") {
   return serializeWrites(async () => {
     const owner = await findSessionAccount(token);
-    if (!owner || owner.account.role !== "Owner") throw new AdminInputError("Owner access is required.");
+    if (!owner || owner.account.role !== "Owner") throw new AdminAuthorizationError("Owner access is required.");
     const accounts = await readAccounts(), target = accounts.find((a) => a.username.toLowerCase() === username.trim().toLowerCase());
     if (!target) throw new AdminInputError("Administrator account not found.");
     if (target.role === "Owner") throw new AdminInputError("The Owner account cannot be changed here.");

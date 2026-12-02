@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { Skeleton } from "@/components/sm-motion";
 import { Heart, ArrowUpRight } from "lucide-react";
 import { useEffect, useState, type PointerEvent } from "react";
 import {
@@ -25,6 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
   const [saved, setSaved] = useState(false);
   const [favoriteError, setFavoriteError] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
+  const [loadedImage, setLoadedImage] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
@@ -69,8 +71,8 @@ export function ProductCard({ product }: { product: Product }) {
     <m.article
       className="product-card glass-surface glass-surface--interactive"
       data-cursor="VIEW"
-      initial={reduceMotion ? false : "hidden"}
-      whileInView={reduceMotion ? undefined : "visible"}
+      initial={false}
+      animate="visible"
       viewport={{ once: true, amount: 0.12 }}
       variants={reduceMotion ? undefined : staggerItem}
       whileHover={reduceMotion ? undefined : { y: -3 }}
@@ -90,16 +92,20 @@ export function ProductCard({ product }: { product: Product }) {
         data-cursor="VIEW"
       >
         {product.image && !imageFailed ? (
+          <>
+          {loadedImage !== product.image && <Skeleton className="sm-artwork-placeholder" />}
           <Image
             src={product.image}
             alt={product.title}
             fill
             sizes="(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 25vw"
             className="object-contain"
+            onLoad={() => setLoadedImage(product.image ?? null)}
             onError={() => setImageFailed(true)}
           />
+          </>
         ) : (
-          <span className="product-placeholder">ORIGINAL<br />ARTWORK</span>
+          <span className="product-placeholder">Image unavailable</span>
         )}
         <span className="image-open"><ArrowUpRight size={18} /></span>
       </Link>

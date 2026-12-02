@@ -1,0 +1,27 @@
+name: SM Motion browser QA
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix experiences/kage-original install --no-audit --no-fund
+      - working-directory: experiences/kage-original
+        run: npx playwright install --with-deps chromium
+      - working-directory: experiences/kage-original
+        run: npx playwright test -c playwright.motion.config.js
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm-motion-browser-report
+          path: experiences/kage-original/sm-motion-report/

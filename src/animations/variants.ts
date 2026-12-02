@@ -1,7 +1,7 @@
 import type { Transition, Variants } from "framer-motion";
 
 export const easeOutTransition: Transition = {
-  duration: 0.48,
+  duration: 0.36,
   ease: [0.22, 1, 0.36, 1],
 };
 
@@ -46,7 +46,7 @@ export const scaleIn: Variants = {
 export const staggerContainer: Variants = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.075, delayChildren: 0.04 },
+    transition: { staggerChildren: 0.035, delayChildren: 0 },
   },
 };
 
