@@ -366,28 +366,19 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                         <span className="navigation-overlay-number">
                           {String(index + 1).padStart(2, "0")}
                         </span>
-                        <span className="navigation-overlay-label" aria-hidden="true">
-                          {Array.from(item.label).map((character, characterIndex) => (
-                            <m.span
-                              key={`${character}-${characterIndex}`}
-                              initial={reduceMotion ? false : { y: "115%" }}
-                              animate={{ y: "0%" }}
-                              transition={{
-                                duration: reduceMotion ? 0 : 0.38,
-                                delay: reduceMotion ? 0 : index * 0.05 + characterIndex * 0.014,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
-                            >
-                              {character === " " ? "\u00a0" : character}
-                            </m.span>
-                          ))}
-                        </span>
+                        <span className="navigation-overlay-label" aria-hidden="true">{item.label}</span>
                         <ArrowUpRight aria-hidden="true" />
                       </Link>
                     </m.div>
                   );
                 })}
               </m.nav>
+              <div className="navigation-overlay-side">
+              <div className="navigation-overlay-utilities" aria-label="Shopping shortcuts">
+                <button type="button" onClick={openSearch}><Search aria-hidden="true" />Search</button>
+                <Link href="/wishlist" onClick={() => setMenuOpen(false)}><Heart aria-hidden="true" />Saved ({favoritesCount})</Link>
+                <Link href="/cart" onClick={() => setMenuOpen(false)}><ShoppingBag aria-hidden="true" />Bag ({cartCount})</Link>
+              </div>
               <div className="navigation-overlay-aside">
                 <span className="eyebrow">ART · CULTURE · EXPRESSION</span>
                 <p>Meaningful artwork, expressive designs and original creative pieces.</p>
@@ -397,8 +388,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   rel="noopener noreferrer"
                   data-cursor="ETSY"
                 >
-                  SHOP ON ETSY <ArrowUpRight size={15} />
+                  SHOP ON ETSY <ArrowUpRight size={15} aria-hidden="true" />
                 </a>
+              </div>
               </div>
             </div>
           </m.div>
