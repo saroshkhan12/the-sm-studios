@@ -4,7 +4,6 @@ import "./studio-os.css";
 
 export const metadata: Metadata = {
   "title": "Studio OS | THE SM STUDIOS",
-  icons: { icon: "/images/sm-studios-logo-dark.png" },
   "robots": {
     "index": false,
     "follow": false
