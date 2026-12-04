@@ -1,0 +1,79 @@
+name: Package Linux cPanel release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/production-security]
+    paths:
+      - '.github/workflows/cpanel-release.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.20.2'
+          cache: npm
+      - name: Install and build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          test -s .next/BUILD_ID
+      - name: Assemble isolated production release
+        run: |
+          set -eu
+          release="$RUNNER_TEMP/sm-release"
+          mkdir -p "$release"
+          cp -a .next public package.json package-lock.json next.config.mjs server.js "$release/"
+          rm -rf "$release/.next/cache" "$release/.next/diagnostics" "$release/.next/types"
+          cd "$release"
+          npm ci --omit=dev --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+          node -p "require('next/package.json').version"
+          node -e "require('sharp'); require('nodemailer')"
+          printf '%s\n' "$GITHUB_SHA" > RELEASE_COMMIT
+          test -s public/studio-icon-512.png
+      - name: Smoke test packaged custom server
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/sm-release"
+          export ADMIN_DATA_DIR="$RUNNER_TEMP/sm-smoke-admin"
+          export NODE_ENV=production PORT=3180
+          node server.js > "$RUNNER_TEMP/sm-server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat "$RUNNER_TEMP/sm-server.log"' EXIT
+          for n in $(seq 1 45); do
+            if curl -fsS --max-time 5 http://127.0.0.1:3180/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          for route in / /shop /experience /admin/login /manifest.webmanifest /studio-icon-512.png; do
+            code=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "http://127.0.0.1:3180$route")
+            echo "$route $code"
+            test "$code" = 200
+          done
+          code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' http://127.0.0.1:3180/admin)
+          case "$code" in 302|303|307|308) ;; *) echo "Protected admin failed: $code"; exit 1;; esac
+      - name: Create Linux archive
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/sm-release"
+          rm -rf .data .next/cache
+          tar -czf "$RUNNER_TEMP/sm-studios-linux-release.tar.gz" .next public node_modules package.json package-lock.json next.config.mjs server.js RELEASE_COMMIT
+          cd "$RUNNER_TEMP"
+          sha256sum sm-studios-linux-release.tar.gz > sm-studios-linux-release.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sm-studios-linux-cpanel-release
+          path: |
+            ${{ runner.temp }}/sm-studios-linux-release.tar.gz
+            ${{ runner.temp }}/sm-studios-linux-release.sha256
+          if-no-files-found: error
+          retention-days: 7
